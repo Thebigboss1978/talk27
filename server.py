@@ -134,16 +134,8 @@ def load_sovereign_env():
 
 load_sovereign_env()
 
-_GEMINI_MODEL_CACHE = {"models": [], "fetched_at": 0.0, "last_working": None}
+_GEMINI_MODEL_CACHE = {"models": [], "fetched_at": 0.0, "last_working": None, "key_hash": ""}
 _GEMINI_LOCK = threading.Lock()
-_DEFAULT_FREE_MODELS = [
-    "gemini-flash-lite-latest",
-    "gemini-flash-latest",
-    "gemini-3.5-flash",
-    "gemini-3.1-flash-lite",
-    "gemini-3.8-flash",
-    "gemini-4-hydrogen",
-]
 _EXCLUDED_TOKENS = (
     "1.5", "2.0", "gemini-pro", "imagen", "veo", "lyria", "tts",
     "live", "transcribe", "audio", "image", "aqa", "robotics",
@@ -167,21 +159,21 @@ def _is_provider_key_valid(pid, v):
     return True
 
 OPENAI_PROVIDERS = {
-    "openai":        {"label": "OpenAI",               "base_url": "https://api.openai.com/v1",          "env_key": "OPENAI_API_KEY",     "default_model": "gpt-4o-mini"},
-    "openrouter":    {"label": "OpenRouter",           "base_url": "https://openrouter.ai/api/v1",       "env_key": "OPENROUTER_API_KEY", "default_model": "openrouter/auto"},
-    "groq":          {"label": "Groq",                 "base_url": "https://api.groq.com/openai/v1",     "env_key": "GROQ_API_KEY",       "default_model": "llama-3.3-70b-versatile"},
-    "deepseek":      {"label": "DeepSeek",             "base_url": "https://api.deepseek.com/v1",        "env_key": "DEEPSEEK_API_KEY",   "default_model": "deepseek-chat"},
-    "mistral":       {"label": "Mistral",              "base_url": "https://api.mistral.ai/v1",          "env_key": "MISTRAL_API_KEY",    "default_model": "mistral-small-latest"},
-    "together":      {"label": "Together AI",          "base_url": "https://api.together.xyz/v1",        "env_key": "TOGETHER_API_KEY",   "default_model": "meta-llama/Llama-3.3-70B-Instruct-Turbo"},
-    "xai":           {"label": "xAI (Grok)",           "base_url": "https://api.x.ai/v1",                "env_key": "XAI_API_KEY",        "default_model": "grok-2-latest"},
-    "google_openai": {"label": "Google (OpenAI API)",  "base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "env_key": "GEMINI_API_KEY", "default_model": "gemini-flash-lite-latest"},
+    "openai":        {"label": "OpenAI",               "base_url": "https://api.openai.com/v1",          "env_key": "OPENAI_API_KEY",     "default_model": "auto"},
+    "openrouter":    {"label": "OpenRouter",           "base_url": "https://openrouter.ai/api/v1",       "env_key": "OPENROUTER_API_KEY", "default_model": "auto"},
+    "groq":          {"label": "Groq",                 "base_url": "https://api.groq.com/openai/v1",     "env_key": "GROQ_API_KEY",       "default_model": "auto"},
+    "deepseek":      {"label": "DeepSeek",             "base_url": "https://api.deepseek.com/v1",        "env_key": "DEEPSEEK_API_KEY",   "default_model": "auto"},
+    "mistral":       {"label": "Mistral",              "base_url": "https://api.mistral.ai/v1",          "env_key": "MISTRAL_API_KEY",    "default_model": "auto"},
+    "together":      {"label": "Together AI",          "base_url": "https://api.together.xyz/v1",        "env_key": "TOGETHER_API_KEY",   "default_model": "auto"},
+    "xai":           {"label": "xAI (Grok)",           "base_url": "https://api.x.ai/v1",                "env_key": "XAI_API_KEY",        "default_model": "auto"},
+    "google_openai": {"label": "Google (OpenAI API)",  "base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "env_key": "GEMINI_API_KEY", "default_model": "auto"},
     "ollama":        {"label": "Ollama",               "base_url": os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11434/v1"), "env_key": "", "default_model": "auto"},
     "lmstudio":      {"label": "LM Studio",            "base_url": "http://127.0.0.1:1234/v1",           "env_key": "",                   "default_model": "auto"},
     "local7777":     {"label": "Local 7777",           "base_url": "http://127.0.0.1:7777/v1",           "env_key": "",                   "default_model": "auto"},
     "custom":        {"label": "Custom OpenAI",        "base_url": os.environ.get("OPENAI_BASE_URL", ""), "env_key": "OPENAI_API_KEY",    "default_model": os.environ.get("OPENAI_MODEL", "auto")},
 }
 
-def discover_openai_model(base_url, api_key=""):
+def discover_openai_models(base_url, api_key=""):
     try:
         clean = base_url.rstrip("/")
         if clean.endswith("/chat/completions"):
@@ -191,19 +183,37 @@ def discover_openai_model(base_url, api_key=""):
         if _is_real_key(api_key):
             headers["Authorization"] = f"Bearer {api_key}"
         req = request.Request(models_url, headers=headers, method="GET")
-        with request.urlopen(req, timeout=3.5) as resp:
+        with request.urlopen(req, timeout=4.5) as resp:
             data = json.loads(resp.read().decode("utf-8", errors="ignore"))
             items = data.get("data") or data.get("models") or []
             if isinstance(items, list) and items:
-                skip = ("embed", "whisper", "tts", "dall-e", "moderation", "realtime", "audio", "image", "sora", "babbage", "davinci")
-                for it in items:
-                    mid = it.get("id") or it.get("name") or ""
-                    if mid and not any(t in mid.lower() for t in skip):
-                        return mid
-                return items[0].get("id") or items[0].get("name") or ""
+                skip = ("embed", "whisper", "tts", "dall-e", "moderation", "realtime", "audio", "image", "sora", "babbage", "davinci", "instruct", "transcribe", "search", "codex", "guard")
+                def _oai_rank(mid):
+                    s = mid.lower()
+                    if s.endswith("/auto") or s == "auto":
+                        return (0, s)
+                    if "latest" in s or s.endswith("-chat"):
+                        return (1, s)
+                    if any(k in s for k in ("flash", "mini", "small", "instant")):
+                        return (2, s)
+                    return (3, s)
+                cands = [str(it.get("id") or it.get("name") or "").strip() for it in items]
+                cands = [m for m in cands if m and not any(t in m.lower() for t in skip)]
+                cands.sort(key=_oai_rank)
+                if cands:
+                    return cands[:5], ""
+                first = str(items[0].get("id") or items[0].get("name") or "").strip()
+                return ([first] if first else []), ""
+    except error.HTTPError as e:
+        if e.code in (401, 403):
+            return [], f"HTTP {e.code}"
     except Exception:
         pass
-    return ""
+    return [], ""
+
+def discover_openai_model(base_url, api_key=""):
+    cands, _ = discover_openai_models(base_url, api_key)
+    return cands[0] if cands else ""
 
 def call_openai_compatible(provider="custom", endpoint="", model="auto", messages=None, sys_prompt=""):
     cfg = OPENAI_PROVIDERS.get(provider, OPENAI_PROVIDERS["custom"])
@@ -222,72 +232,71 @@ def call_openai_compatible(provider="custom", endpoint="", model="auto", message
         if not _is_real_key(api_key):
             return None, None, f"مفتاح {env_key_name} غير مضبوط في متغيرات البيئة."
 
-    chosen_model = cfg.get("default_model", "auto") if (not model or model == "auto") else model
-    if chosen_model == "auto":
-        if provider == "google_openai":
-            g_list = discover_gemini_models(api_key)
-            chosen_model = g_list[0] if g_list else "gemini-flash-latest"
-        else:
-            chosen_model = discover_openai_model(target_base, api_key) or "default"
+    candidates = []
+    if model and model != "auto":
+        candidates = [model]
+    elif cfg.get("default_model") and cfg.get("default_model") != "auto":
+        candidates = [cfg["default_model"]]
+    elif provider == "google_openai":
+        g_list, g_err = discover_gemini_models(api_key)
+        if g_err:
+            return None, None, f"{cfg['label']}: {g_err}"
+        candidates = g_list
+    else:
+        o_list, o_err = discover_openai_models(target_base, api_key)
+        if o_err:
+            return None, None, f"{cfg['label']}: {o_err}"
+        candidates = o_list if o_list else ["auto"]
 
     fwd = messages if isinstance(messages, list) and messages else (
         [{"role": "system", "content": sys_prompt}, {"role": "user", "content": ""}] if sys_prompt else [{"role": "user", "content": ""}]
     )
-    payload = {"messages": fwd, "temperature": 0.7, "max_tokens": 1024}
-    if chosen_model and chosen_model != "default":
-        payload["model"] = chosen_model
-
     headers = {"Content-Type": "application/json", "User-Agent": "aistudio-build"}
     if _is_real_key(api_key):
         headers["Authorization"] = f"Bearer {api_key}"
 
-    try:
-        req = request.Request(chat_url, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"), headers=headers, method="POST")
-        with request.urlopen(req, timeout=20) as resp:
-            j = json.loads(resp.read().decode("utf-8", errors="ignore"))
-            msg = (j.get("choices") or [{}])[0].get("message", {})
-            reply = msg.get("content") or msg.get("reasoning_content") or j.get("reply") or ""
-            if reply:
-                return reply, (j.get("model") or chosen_model or cfg["label"]), ""
-            return None, None, f"{cfg['label']}: استجابة فارغة"
-    except error.HTTPError as e:
-        if e.code == 404 and (not model or model == "auto") and provider != "google_openai":
-            alt_model = discover_openai_model(target_base, api_key)
-            if alt_model and alt_model != chosen_model:
-                payload["model"] = alt_model
-                try:
-                    req2 = request.Request(chat_url, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"), headers=headers, method="POST")
-                    with request.urlopen(req2, timeout=20) as resp2:
-                        j2 = json.loads(resp2.read().decode("utf-8", errors="ignore"))
-                        m2 = (j2.get("choices") or [{}])[0].get("message", {})
-                        r2 = m2.get("content") or m2.get("reasoning_content") or j2.get("reply") or ""
-                        if r2:
-                            return r2, (j2.get("model") or alt_model), ""
-                except Exception:
-                    pass
-        err_txt = ""
+    last_err = ""
+    for chosen_model in candidates:
+        payload = {"messages": fwd, "temperature": 0.7, "max_tokens": 1024}
+        if chosen_model and chosen_model not in ("default", "auto"):
+            payload["model"] = chosen_model
         try:
-            err_txt = e.read().decode("utf-8", errors="ignore")[:180]
-        except Exception:
-            pass
-        return None, None, f"{cfg['label']}: HTTP {e.code} {err_txt}"
-    except Exception as e:
-        return None, None, f"{cfg['label']}: {e}"
+            req = request.Request(chat_url, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"), headers=headers, method="POST")
+            with request.urlopen(req, timeout=20) as resp:
+                j = json.loads(resp.read().decode("utf-8", errors="ignore"))
+                msg = (j.get("choices") or [{}])[0].get("message", {})
+                reply = msg.get("content") or msg.get("reasoning_content") or j.get("reply") or ""
+                if reply:
+                    return reply, (j.get("model") or chosen_model or cfg["label"]), ""
+                last_err = "استجابة فارغة"
+        except error.HTTPError as e:
+            err_txt = ""
+            try:
+                err_txt = e.read().decode("utf-8", errors="ignore")[:180]
+            except Exception:
+                pass
+            last_err = f"HTTP {e.code} {err_txt}"
+            if e.code in (401, 403):
+                break
+        except Exception as e:
+            last_err = str(e)
+    return None, None, f"{cfg['label']}: {last_err or 'تعذر الاتصال'}"
 
 def discover_gemini_models(api_key):
     """اكتشاف الموديلات القياسية المتوفرة تلقائياً من Google /v1beta/models"""
     now = time.time()
+    key_sig = str(api_key or "")[-6:]
     with _GEMINI_LOCK:
-        cached = list(_GEMINI_MODEL_CACHE["models"])
+        cached = list(_GEMINI_MODEL_CACHE["models"]) if _GEMINI_MODEL_CACHE.get("key_hash") == key_sig else []
         fetched_at = _GEMINI_MODEL_CACHE["fetched_at"]
-        last_working = _GEMINI_MODEL_CACHE["last_working"]
+        last_working = _GEMINI_MODEL_CACHE["last_working"] if _GEMINI_MODEL_CACHE.get("key_hash") == key_sig else None
 
     if not cached or (now - fetched_at > 300):
         discovered = []
         try:
             url = f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}"
             req = request.Request(url, headers={'User-Agent': 'aistudio-build'}, method='GET')
-            with request.urlopen(req, timeout=4) as resp:
+            with request.urlopen(req, timeout=5) as resp:
                 data = json.loads(resp.read().decode('utf-8'))
                 for item in data.get("models", []):
                     methods = item.get("supportedGenerationMethods", [])
@@ -298,24 +307,31 @@ def discover_gemini_models(api_key):
                     if not name or any(tok in low for tok in _EXCLUDED_TOKENS):
                         continue
                     discovered.append(name)
+        except error.HTTPError as e:
+            if e.code in (400, 401, 403):
+                err_txt = ""
+                try:
+                    err_txt = e.read().decode("utf-8", errors="ignore")[:180]
+                except Exception:
+                    pass
+                return [], f"HTTP {e.code} {err_txt}"
+            discovered = []
         except Exception:
             discovered = []
 
         if discovered:
             def _rank(m):
                 ml = m.lower()
-                if ml == "gemini-flash-lite-latest":
-                    return (0, ml)
                 if ml == "gemini-flash-latest":
+                    return (0, ml)
+                if ml == "gemini-flash-lite-latest":
                     return (1, ml)
-                if ml == "gemini-3.5-flash":
+                if ml == "gemini-4-hydrogen":
                     return (2, ml)
                 if "flash-lite" in ml or "flash" in ml:
                     return (3, ml)
                 if "hydrogen" in ml:
                     return (4, ml)
-                if ml in ("gemini-2.5-flash", "gemini-2.5-flash-lite"):
-                    return (6, ml)
                 if "pro" in ml or "neon" in ml or "carbon" in ml or "argon" in ml:
                     return (5, ml)
                 return (4, ml)
@@ -323,6 +339,7 @@ def discover_gemini_models(api_key):
             with _GEMINI_LOCK:
                 _GEMINI_MODEL_CACHE["models"] = discovered
                 _GEMINI_MODEL_CACHE["fetched_at"] = now
+                _GEMINI_MODEL_CACHE["key_hash"] = key_sig
             cached = discovered
 
     ordered = []
@@ -331,10 +348,9 @@ def discover_gemini_models(api_key):
     for m in cached:
         if m not in ordered:
             ordered.append(m)
-    for m in _DEFAULT_FREE_MODELS:
-        if m not in ordered:
-            ordered.append(m)
-    return ordered
+    if not ordered:
+        ordered.append("gemini-4-hydrogen")
+    return ordered[:6], ""
 
 def call_gemini_cloud(prompt, sys_prompt="", client_key="", messages=None, explicit_model="auto"):
     """تخاطب مباشر مع ذكاء جوجل القياسي المتاح تلقائياً من Google"""
@@ -355,56 +371,69 @@ def call_gemini_cloud(prompt, sys_prompt="", client_key="", messages=None, expli
                     "parts": [{"text": str(m.get("content"))}]
                 })
     payload = {
-        "contents": turns if turns else [{"parts": [{"text": prompt}]}]
+        "contents": turns if turns else [{"parts": [{"text": prompt}]}],
+        "tools": [{"google_search": {}}]
     }
     if sys_prompt:
         payload["systemInstruction"] = {"parts": [{"text": sys_prompt}]}
-    data = json.dumps(payload).encode('utf-8')
+    data_with_tools = json.dumps(payload).encode('utf-8')
+    payload_no_tools = {k: v for k, v in payload.items() if k != "tools"}
+    data_no_tools = json.dumps(payload_no_tools).encode('utf-8')
     last_err = ""
 
     for api_key in candidates_keys:
-        discovered = discover_gemini_models(api_key)
+        discovered, disc_err = discover_gemini_models(api_key)
+        if disc_err:
+            last_err = f"Google: {disc_err}"
+            continue
         models_to_try = ([explicit_model] + [m for m in discovered if m != explicit_model]) if (explicit_model and explicit_model != "auto") else discovered
-        for m in models_to_try[:8]:
+        for m in models_to_try[:6]:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={api_key}"
-            try:
-                req = request.Request(
-                    url,
-                    data=data,
-                    headers={'Content-Type': 'application/json', 'User-Agent': 'aistudio-build'},
-                    method='POST'
-                )
-                with request.urlopen(req, timeout=9) as resp:
-                    res_json = json.loads(resp.read().decode('utf-8'))
-                    candidates = res_json.get('candidates', [])
-                    if candidates:
-                        parts = candidates[0].get('content', {}).get('parts', [])
-                        if parts and parts[0].get('text'):
-                            with _GEMINI_LOCK:
-                                _GEMINI_MODEL_CACHE["last_working"] = m
-                            os.environ['GEMINI_API_KEY'] = api_key
-                            return parts[0].get('text', ''), m, ""
-            except error.HTTPError as e:
-                err_body = ""
+            for req_data in (data_with_tools, data_no_tools):
                 try:
-                    err_body = e.read().decode('utf-8', errors='ignore')[:200]
-                except Exception:
-                    pass
-                last_err = f"{m}: HTTP {e.code} {err_body}"
-                print(f"[GEMINI CLOUD ERROR] {last_err}", file=sys.stderr)
-                with _GEMINI_LOCK:
-                    if _GEMINI_MODEL_CACHE["last_working"] == m:
-                        _GEMINI_MODEL_CACHE["last_working"] = None
-                if e.code == 400 and ("API key not valid" in err_body or "API_KEY_INVALID" in err_body):
+                    req = request.Request(
+                        url,
+                        data=req_data,
+                        headers={'Content-Type': 'application/json', 'User-Agent': 'aistudio-build'},
+                        method='POST'
+                    )
+                    with request.urlopen(req, timeout=10) as resp:
+                        res_json = json.loads(resp.read().decode('utf-8'))
+                        candidates = res_json.get('candidates', [])
+                        if candidates:
+                            parts = candidates[0].get('content', {}).get('parts', [])
+                            txt = "".join(p.get('text', '') for p in parts if isinstance(p, dict) and p.get('text'))
+                            if txt:
+                                with _GEMINI_LOCK:
+                                    _GEMINI_MODEL_CACHE["last_working"] = m
+                                os.environ['GEMINI_API_KEY'] = api_key
+                                return txt, m, ""
                     break
-                continue
-            except Exception as e:
-                last_err = f"{m}: {e}"
-                print(f"[GEMINI CLOUD ERROR] {last_err}", file=sys.stderr)
-                with _GEMINI_LOCK:
-                    if _GEMINI_MODEL_CACHE["last_working"] == m:
-                        _GEMINI_MODEL_CACHE["last_working"] = None
-                continue
+                except error.HTTPError as e:
+                    err_body = ""
+                    try:
+                        err_body = e.read().decode('utf-8', errors='ignore')[:200]
+                    except Exception:
+                        pass
+                    last_err = f"{m}: HTTP {e.code} {err_body}"
+                    print(f"[GEMINI CLOUD ERROR] {last_err}", file=sys.stderr)
+                    with _GEMINI_LOCK:
+                        if _GEMINI_MODEL_CACHE["last_working"] == m:
+                            _GEMINI_MODEL_CACHE["last_working"] = None
+                    if e.code == 400 and ("API key not valid" in err_body or "API_KEY_INVALID" in err_body):
+                        break
+                    if e.code in (400, 403, 429) and req_data is data_with_tools and (e.code != 400 or "tool" in err_body.lower() or "search" in err_body.lower()):
+                        continue
+                    break
+                except Exception as e:
+                    last_err = f"{m}: {e}"
+                    print(f"[GEMINI CLOUD ERROR] {last_err}", file=sys.stderr)
+                    with _GEMINI_LOCK:
+                        if _GEMINI_MODEL_CACHE["last_working"] == m:
+                            _GEMINI_MODEL_CACHE["last_working"] = None
+                    break
+            if "API key not valid" in last_err or "API_KEY_INVALID" in last_err:
+                break
     return None, None, last_err or "تعذر الوصول إلى Google Standard Cloud"
 
 class SovereignState:
@@ -663,10 +692,11 @@ class SovereignHTTPHandler(SimpleHTTPRequestHandler):
                     user_prompt, sys_prompt, client_key,
                     messages=body_json.get('messages'), explicit_model=req_model
                 )
+                all_errs = [cloud_err] if cloud_err else []
                 if not cloud_reply and provider == 'auto':
                     for alt_p in ('openai', 'openrouter', 'groq', 'deepseek', 'mistral', 'together', 'xai'):
                         if _is_provider_key_valid(alt_p, os.environ.get(OPENAI_PROVIDERS[alt_p]['env_key'], '')):
-                            alt_reply, alt_model, _ = call_openai_compatible(
+                            alt_reply, alt_model, alt_err = call_openai_compatible(
                                 provider=alt_p, endpoint='', model=req_model,
                                 messages=body_json.get('messages'), sys_prompt=sys_prompt
                             )
@@ -683,6 +713,8 @@ class SovereignHTTPHandler(SimpleHTTPRequestHandler):
                                     'latency_ms': latency_ms
                                 }, ensure_ascii=False).encode('utf-8'))
                                 return
+                            if alt_err:
+                                all_errs.append(alt_err)
                 latency_ms = int((time.time() - start_time) * 1000)
                 if cloud_reply:
                     self.send_response(200)
@@ -700,9 +732,9 @@ class SovereignHTTPHandler(SimpleHTTPRequestHandler):
                 self.send_header('Content-Type', 'application/json; charset=utf-8')
                 self.end_headers()
                 self.wfile.write(json.dumps({
-                    'reply': f"⚠️ [CLOUD OFFLINE] تعذر الحصول على رد من السحابة.\nتفاصيل الاتصال: {cloud_err}",
+                    'reply': f"⚠️ [CLOUD OFFLINE] تعذر الحصول على رد من السحابة.\nتفاصيل الاتصال: {' | '.join(all_errs)}",
                     'mode': 'cloud_offline',
-                    'model': 'Google Standard (غير متصل)',
+                    'model': 'Cloud (غير متصل)',
                     'latency_ms': latency_ms
                 }, ensure_ascii=False).encode('utf-8'))
                 return

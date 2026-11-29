@@ -64,15 +64,7 @@ function loadSovereignEnv() {
 }
 loadSovereignEnv();
 
-const geminiModelCache = { models: [], fetchedAt: 0, lastWorking: null };
-const DEFAULT_FREE_MODELS = [
-  'gemini-flash-lite-latest',
-  'gemini-flash-latest',
-  'gemini-3.5-flash',
-  'gemini-3.1-flash-lite',
-  'gemini-3.8-flash',
-  'gemini-4-hydrogen'
-];
+const geminiModelCache = { models: [], fetchedAt: 0, lastWorking: null, keyHash: '' };
 const EXCLUDED_MODEL_TOKENS = [
   '1.5', '2.0', 'gemini-pro', 'imagen', 'veo', 'lyria', 'tts',
   'live', 'transcribe', 'audio', 'image', 'aqa', 'robotics',
@@ -91,18 +83,18 @@ const isProviderKeyValid = (pid, v) => {
 };
 
 const OPENAI_PROVIDERS = {
-  openai:     { label: 'OpenAI',       baseUrl: 'https://api.openai.com/v1',          envKey: 'OPENAI_API_KEY',     defaultModel: 'gpt-4o-mini' },
-  openrouter: { label: 'OpenRouter',   baseUrl: 'https://openrouter.ai/api/v1',       envKey: 'OPENROUTER_API_KEY', defaultModel: 'openrouter/auto' },
-  groq:       { label: 'Groq',         baseUrl: 'https://api.groq.com/openai/v1',     envKey: 'GROQ_API_KEY',       defaultModel: 'llama-3.3-70b-versatile' },
-  deepseek:   { label: 'DeepSeek',     baseUrl: 'https://api.deepseek.com/v1',        envKey: 'DEEPSEEK_API_KEY',   defaultModel: 'deepseek-chat' },
-  mistral:    { label: 'Mistral',      baseUrl: 'https://api.mistral.ai/v1',          envKey: 'MISTRAL_API_KEY',    defaultModel: 'mistral-small-latest' },
-  together:   { label: 'Together AI',  baseUrl: 'https://api.together.xyz/v1',        envKey: 'TOGETHER_API_KEY',   defaultModel: 'meta-llama/Llama-3.3-70B-Instruct-Turbo' },
-  xai:        { label: 'xAI (Grok)',   baseUrl: 'https://api.x.ai/v1',                envKey: 'XAI_API_KEY',        defaultModel: 'grok-2-latest' },
-  google_openai: { label: 'Google (OpenAI API)', baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', envKey: 'GEMINI_API_KEY', defaultModel: 'gemini-flash-lite-latest' },
-  ollama:     { label: 'Ollama',       baseUrl: process.env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434/v1', envKey: '', defaultModel: 'auto' },
-  lmstudio:   { label: 'LM Studio',    baseUrl: 'http://127.0.0.1:1234/v1',           envKey: '',                   defaultModel: 'auto' },
-  local7777:  { label: 'Local 7777',   baseUrl: 'http://127.0.0.1:7777/v1',           envKey: '',                   defaultModel: 'auto' },
-  custom:     { label: 'Custom OpenAI', baseUrl: process.env.OPENAI_BASE_URL || '',   envKey: 'OPENAI_API_KEY',     defaultModel: process.env.OPENAI_MODEL || 'auto' }
+  openai:        { label: 'OpenAI',       baseUrl: 'https://api.openai.com/v1',          envKey: 'OPENAI_API_KEY',     defaultModel: 'auto' },
+  openrouter:    { label: 'OpenRouter',   baseUrl: 'https://openrouter.ai/api/v1',       envKey: 'OPENROUTER_API_KEY', defaultModel: 'auto' },
+  groq:          { label: 'Groq',         baseUrl: 'https://api.groq.com/openai/v1',     envKey: 'GROQ_API_KEY',       defaultModel: 'auto' },
+  deepseek:      { label: 'DeepSeek',     baseUrl: 'https://api.deepseek.com/v1',        envKey: 'DEEPSEEK_API_KEY',   defaultModel: 'auto' },
+  mistral:       { label: 'Mistral',      baseUrl: 'https://api.mistral.ai/v1',          envKey: 'MISTRAL_API_KEY',    defaultModel: 'auto' },
+  together:      { label: 'Together AI',  baseUrl: 'https://api.together.xyz/v1',        envKey: 'TOGETHER_API_KEY',   defaultModel: 'auto' },
+  xai:           { label: 'xAI (Grok)',   baseUrl: 'https://api.x.ai/v1',                envKey: 'XAI_API_KEY',        defaultModel: 'auto' },
+  google_openai: { label: 'Google (OpenAI API)', baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', envKey: 'GEMINI_API_KEY', defaultModel: 'auto' },
+  ollama:        { label: 'Ollama',       baseUrl: process.env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434/v1', envKey: '', defaultModel: 'auto' },
+  lmstudio:      { label: 'LM Studio',    baseUrl: 'http://127.0.0.1:1234/v1',           envKey: '',                   defaultModel: 'auto' },
+  local7777:     { label: 'Local 7777',   baseUrl: 'http://127.0.0.1:7777/v1',           envKey: '',                   defaultModel: 'auto' },
+  custom:        { label: 'Custom OpenAI', baseUrl: process.env.OPENAI_BASE_URL || '',   envKey: 'OPENAI_API_KEY',     defaultModel: process.env.OPENAI_MODEL || 'auto' }
 };
 
 function requestJsonUrl(targetUrl, method = 'GET', headers = {}, bodyStr = null, timeoutMs = 25000) {
@@ -131,20 +123,38 @@ function requestJsonUrl(targetUrl, method = 'GET', headers = {}, bodyStr = null,
   });
 }
 
-async function discoverOpenAIModel(baseUrl, apiKey = '') {
+async function discoverOpenAIModels(baseUrl, apiKey = '') {
   try {
     const cleanBase = baseUrl.replace(/\/chat\/completions\/?$/, '').replace(/\/+$/, '');
     const modelsUrl = cleanBase.endsWith('/v1') || cleanBase.includes('/v1beta/') ? `${cleanBase}/models` : `${cleanBase}/v1/models`;
     const headers = isRealEnvKey(apiKey) ? { Authorization: `Bearer ${apiKey}` } : {};
-    const out = await requestJsonUrl(modelsUrl, 'GET', headers, null, 3500);
+    const out = await requestJsonUrl(modelsUrl, 'GET', headers, null, 4500);
+    if (out.status === 401 || out.status === 403) {
+      return { models: [], error: out.data?.error?.message || `HTTP ${out.status}` };
+    }
     const list = Array.isArray(out?.data?.data) ? out.data.data : (Array.isArray(out?.data?.models) ? out.data.models : []);
     if (list.length > 0) {
-      const skip = /embed|whisper|tts|dall-e|moderation|realtime|audio|image|sora|babbage|davinci/i;
-      const chatItem = list.find(x => !skip.test(x.id || x.name || '')) || list[0];
-      return chatItem.id || chatItem.name || '';
+      const skip = /embed|whisper|tts|dall-e|moderation|realtime|audio|image|sora|babbage|davinci|instruct|transcribe|search|codex|guard|vision-only/i;
+      const rank = (id) => {
+        const s = id.toLowerCase();
+        if (s.endsWith('/auto') || s === 'auto') return 0;
+        if (s.includes('latest') || s.endsWith('-chat')) return 1;
+        if (s.includes('flash') || s.includes('mini') || s.includes('small') || s.includes('instant')) return 2;
+        return 3;
+      };
+      const chatIds = list
+        .map((x) => String(x.id || x.name || '').trim())
+        .filter((id) => id && !skip.test(id))
+        .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+      return { models: chatIds.length ? chatIds.slice(0, 5) : [String(list[0].id || list[0].name || '')].filter(Boolean), error: '' };
     }
   } catch (_) {}
-  return '';
+  return { models: [], error: '' };
+}
+
+async function discoverOpenAIModel(baseUrl, apiKey = '') {
+  const res = await discoverOpenAIModels(baseUrl, apiKey);
+  return res.models[0] || '';
 }
 
 async function callOpenAICompatible({ provider = 'custom', endpoint = '', model = 'auto', messages = [], systemPrompt = '' }) {
@@ -152,7 +162,6 @@ async function callOpenAICompatible({ provider = 'custom', endpoint = '', model 
   let targetBase = (endpoint || cfg.baseUrl || '').trim();
   if (!targetBase) return { error: `عنوان المزود (${provider}) غير مضبوط في الخادم أو الواجهة.` };
 
-  // Validate http/https endpoint
   let parsedUrl;
   try { parsedUrl = new URL(targetBase); } catch (_) { return { error: 'رابط نقطة النهاية غير صالح.' }; }
   if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
@@ -169,91 +178,95 @@ async function callOpenAICompatible({ provider = 'custom', endpoint = '', model 
     return { error: `مفتاح ${envKeyName} غير مضبوط في متغيرات البيئة على الخادم.` };
   }
 
-  let chosenModel = (!model || model === 'auto') ? (cfg.defaultModel || 'auto') : model;
-  if (chosenModel === 'auto') {
-    if (provider === 'google_openai') {
-      const gModels = await discoverGeminiModels(apiKey);
-      chosenModel = gModels[0] || 'gemini-flash-latest';
-    } else {
-      chosenModel = (await discoverOpenAIModel(targetBase, apiKey)) || 'default';
-    }
+  let candidates = [];
+  if (model && model !== 'auto') {
+    candidates = [model];
+  } else if (cfg.defaultModel && cfg.defaultModel !== 'auto') {
+    candidates = [cfg.defaultModel];
+  } else if (provider === 'google_openai') {
+    const gDisc = await discoverGeminiModels(apiKey);
+    if (gDisc.error) return { error: `${cfg.label}: ${gDisc.error}` };
+    candidates = gDisc.models;
+  } else {
+    const oDisc = await discoverOpenAIModels(targetBase, apiKey);
+    if (oDisc.error) return { error: `${cfg.label}: ${oDisc.error}` };
+    candidates = oDisc.models.length ? oDisc.models : ['auto'];
   }
 
   const fwdMessages = Array.isArray(messages) && messages.length > 0
     ? messages
     : (systemPrompt ? [{ role: 'system', content: systemPrompt }, { role: 'user', content: '' }] : [{ role: 'user', content: '' }]);
 
-  const payloadObj = { messages: fwdMessages, temperature: 0.7, max_tokens: 1024 };
-  if (chosenModel && chosenModel !== 'default') payloadObj.model = chosenModel;
-
   const headers = { 'Content-Type': 'application/json' };
   if (isRealEnvKey(apiKey)) headers.Authorization = `Bearer ${apiKey}`;
 
-  let res = await requestJsonUrl(chatUrl, 'POST', headers, JSON.stringify(payloadObj), 20000);
-  if ((!model || model === 'auto') && res.status === 404 && provider !== 'google_openai') {
-    const discoveredModel = await discoverOpenAIModel(targetBase, apiKey);
-    if (discoveredModel && discoveredModel !== chosenModel) {
-      payloadObj.model = chosenModel = discoveredModel;
-      res = await requestJsonUrl(chatUrl, 'POST', headers, JSON.stringify(payloadObj), 20000);
+  let lastErr = '';
+  for (const chosenModel of candidates) {
+    const payloadObj = { messages: fwdMessages, temperature: 0.7, max_tokens: 1024 };
+    if (chosenModel && chosenModel !== 'default' && chosenModel !== 'auto') payloadObj.model = chosenModel;
+
+    const res = await requestJsonUrl(chatUrl, 'POST', headers, JSON.stringify(payloadObj), 20000);
+    if (res.error) { lastErr = res.error; continue; }
+    const msg = res.data?.choices?.[0]?.message;
+    const reply = msg?.content || msg?.reasoning_content || res.data?.reply || '';
+    if (res.status >= 200 && res.status < 300 && reply) {
+      return {
+        text: reply,
+        reasoning: (msg?.content && msg?.reasoning_content) ? msg.reasoning_content : null,
+        model: res.data?.model || chosenModel || cfg.label,
+        provider: cfg.label
+      };
     }
+    lastErr = res.data?.error?.message || (typeof res.data?.error === 'string' ? res.data.error : '') || res.raw?.slice(0, 180) || `HTTP ${res.status}`;
+    if (res.status === 401 || res.status === 403) break;
   }
-  if (res.error) return { error: res.error };
-  const msg = res.data?.choices?.[0]?.message;
-  const reply = msg?.content || msg?.reasoning_content || res.data?.reply || '';
-  if (res.status >= 200 && res.status < 300 && reply) {
-    return {
-      text: reply,
-      reasoning: (msg?.content && msg?.reasoning_content) ? msg.reasoning_content : null,
-      model: res.data?.model || chosenModel || cfg.label,
-      provider: cfg.label
-    };
-  }
-  const errMsg = res.data?.error?.message || (typeof res.data?.error === 'string' ? res.data.error : '') || res.raw?.slice(0, 180) || `HTTP ${res.status}`;
-  return { error: `${cfg.label}: ${errMsg}` };
+  return { error: `${cfg.label}: ${lastErr || 'تعذر الاتصال'}` };
 }
 
 async function discoverGeminiModels(apiKey) {
   const now = Date.now();
-  if (!geminiModelCache.models.length || (now - geminiModelCache.fetchedAt > 300000)) {
-    try {
-      const out = await requestJsonUrl(
-        `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
-        'GET',
-        {},
-        null,
-        4000
-      );
-      const rawList = out?.data;
-      if (rawList && Array.isArray(rawList.models)) {
-        const rank = (name) => {
-          const ml = name.toLowerCase();
-          if (ml === 'gemini-flash-lite-latest') return 0;
-          if (ml === 'gemini-flash-latest') return 1;
-          if (ml === 'gemini-3.5-flash') return 2;
-          if (ml.includes('flash-lite') || ml.includes('flash')) return 3;
-          if (ml.includes('hydrogen')) return 4;
-          if (ml === 'gemini-2.5-flash' || ml === 'gemini-2.5-flash-lite') return 6;
-          if (ml.includes('pro') || ml.includes('neon') || ml.includes('carbon') || ml.includes('argon')) return 5;
-          return 4;
-        };
-        const filtered = rawList.models
-          .filter((item) => Array.isArray(item.supportedGenerationMethods) && item.supportedGenerationMethods.includes('generateContent'))
-          .map((item) => String(item.name || '').replace(/^models\//, '').trim())
-          .filter((name) => name && !EXCLUDED_MODEL_TOKENS.some((tok) => name.toLowerCase().includes(tok)))
-          .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
-        if (filtered.length > 0) {
-          geminiModelCache.models = filtered;
-          geminiModelCache.fetchedAt = now;
-        }
+  const keySig = String(apiKey || '').slice(-6);
+  if (!geminiModelCache.models.length || geminiModelCache.keyHash !== keySig || (now - geminiModelCache.fetchedAt > 300000)) {
+    const out = await requestJsonUrl(
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
+      'GET',
+      {},
+      null,
+      5000
+    );
+    if (out.status === 400 || out.status === 401 || out.status === 403) {
+      return { models: [], error: out.data?.error?.message || `HTTP ${out.status}` };
+    }
+    const rawList = out?.data;
+    if (rawList && Array.isArray(rawList.models)) {
+      const rank = (name) => {
+        const ml = name.toLowerCase();
+        if (ml === 'gemini-flash-latest') return 0;
+        if (ml === 'gemini-flash-lite-latest') return 1;
+        if (ml === 'gemini-4-hydrogen') return 2;
+        if (ml.includes('flash-lite') || ml.includes('flash')) return 3;
+        if (ml.includes('hydrogen')) return 4;
+        if (ml.includes('pro') || ml.includes('neon') || ml.includes('carbon') || ml.includes('argon')) return 5;
+        return 4;
+      };
+      const filtered = rawList.models
+        .filter((item) => Array.isArray(item.supportedGenerationMethods) && item.supportedGenerationMethods.includes('generateContent'))
+        .map((item) => String(item.name || '').replace(/^models\//, '').trim())
+        .filter((name) => name && !EXCLUDED_MODEL_TOKENS.some((tok) => name.toLowerCase().includes(tok)))
+        .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+      if (filtered.length > 0) {
+        geminiModelCache.models = filtered;
+        geminiModelCache.fetchedAt = now;
+        geminiModelCache.keyHash = keySig;
       }
-    } catch (_) {}
+    }
   }
 
   const ordered = [];
-  if (geminiModelCache.lastWorking) ordered.push(geminiModelCache.lastWorking);
+  if (geminiModelCache.lastWorking && geminiModelCache.keyHash === keySig) ordered.push(geminiModelCache.lastWorking);
   for (const m of geminiModelCache.models) if (!ordered.includes(m)) ordered.push(m);
-  for (const m of DEFAULT_FREE_MODELS) if (!ordered.includes(m)) ordered.push(m);
-  return ordered.slice(0, 8);
+  if (!ordered.length) ordered.push('gemini-4-hydrogen');
+  return { models: ordered.slice(0, 6), error: '' };
 }
 
 const PORT = parseInt(process.env.PORT || '3000', 10);
@@ -935,22 +948,32 @@ const server = http.createServer((req, res) => {
                 apiKey,
                 httpOptions: { apiVersion: 'v1beta', headers: { 'User-Agent': 'aistudio-build' } }
               });
-              const generateWith = async (modelName) => {
+              const generateWith = async (modelName, useSearch = true) => {
+                const cfg = {};
+                if (sysPrompt) cfg.systemInstruction = sysPrompt;
+                if (useSearch) cfg.tools = [{ googleSearch: {} }];
                 const reqOpts = { model: modelName, contents: geminiContents };
-                if (sysPrompt) reqOpts.config = { systemInstruction: sysPrompt };
+                if (Object.keys(cfg).length) reqOpts.config = cfg;
                 const res = await ai.models.generateContent(reqOpts);
                 return { text: res.text || null, model: modelName };
               };
-              const discovered = await discoverGeminiModels(apiKey);
+              const disc = await discoverGeminiModels(apiKey);
+              if (disc.error) {
+                lastGeminiError = `Google: ${disc.error}`;
+                continue;
+              }
               const models = (explicitModel && explicitModel !== 'auto')
-                ? [explicitModel, ...discovered.filter(m => m !== explicitModel)]
-                : discovered;
+                ? [explicitModel, ...disc.models.filter(m => m !== explicitModel)]
+                : disc.models;
 
               for (const m of models) {
                 try {
                   const out = await Promise.race([
-                    generateWith(m),
-                    new Promise((_, reject) => setTimeout(() => reject(new Error('model timeout (8s)')), 8000))
+                    generateWith(m, true).catch(err => {
+                      if (/tool|search|grounding|429|quota|RESOURCE_EXHAUSTED/i.test(String(err?.message || ''))) return generateWith(m, false);
+                      throw err;
+                    }),
+                    new Promise((_, reject) => setTimeout(() => reject(new Error('model timeout (10s)')), 10000))
                   ]);
                   if (out && out.text) {
                     geminiModelCache.lastWorking = m;
@@ -995,6 +1018,7 @@ const server = http.createServer((req, res) => {
       // 1. ONLINE CLOUD / UNIVERSAL OPENAI-COMPATIBLE MODE
       if (mode === 'online') {
         const chosenProvider = (provider === 'auto') ? pickAutoCloudProvider() : provider;
+        const allErrors = [];
 
         if (chosenProvider !== 'google') {
           const oaiRes = await callOpenAICompatible({
@@ -1017,6 +1041,7 @@ const server = http.createServer((req, res) => {
             }));
             return;
           }
+          if (oaiRes?.error) allErrors.push(oaiRes.error);
           if (provider !== 'auto' || !isRealEnvKey(effectiveKey)) {
             res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
             res.end(JSON.stringify({
@@ -1042,8 +1067,11 @@ const server = http.createServer((req, res) => {
           }));
           return;
         }
+        if (lastGeminiError) allErrors.push(lastGeminiError);
+
         if (provider === 'auto') {
           for (const altP of ['openai', 'openrouter', 'groq', 'deepseek', 'mistral', 'together', 'xai']) {
+            if (altP === chosenProvider) continue;
             if (isProviderKeyValid(altP, process.env[OPENAI_PROVIDERS[altP].envKey])) {
               const altRes = await callOpenAICompatible({
                 provider: altP, endpoint: '', model: requestedModel, messages: parsed.messages, systemPrompt: sysPrompt
@@ -1061,18 +1089,19 @@ const server = http.createServer((req, res) => {
                 }));
                 return;
               }
+              if (altRes?.error) allErrors.push(altRes.error);
             }
           }
         }
         const latency = Date.now() - startTime;
-        const reasonNote = lastGeminiError ? `\nتفاصيل الاتصال: ${lastGeminiError}` : '';
+        const reasonNote = allErrors.length ? `\nتفاصيل الاتصال: ${allErrors.join(' | ')}` : '';
         const replyText =
           `⚠️ [CLOUD OFFLINE] تعذر الحصول على رد من السحابة (${candidateGeminiKeys.length ? 'تعذر الاتصال بالخادم السحابي' : 'المزود غير مفعل'}).${reasonNote}`;
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
         res.end(JSON.stringify({
           reply: replyText,
           mode: 'cloud_offline',
-          model: 'Google Standard (غير متصل)',
+          model: 'Cloud (غير متصل)',
           latency_ms: latency
         }));
         return;

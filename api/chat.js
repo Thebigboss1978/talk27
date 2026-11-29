@@ -27,15 +27,6 @@ const isProviderKeyValid = (pid, v) => {
   return true;
 };
 
-const DEFAULT_FREE_MODELS = [
-  'gemini-flash-lite-latest',
-  'gemini-flash-latest',
-  'gemini-3.5-flash',
-  'gemini-3.1-flash-lite',
-  'gemini-3.8-flash',
-  'gemini-4-hydrogen'
-];
-
 const EXCLUDED_MODEL_TOKENS = [
   '1.5', '2.0', 'gemini-pro', 'imagen', 'veo', 'lyria', 'tts',
   'live', 'transcribe', 'audio', 'image', 'aqa', 'robotics',
@@ -43,17 +34,17 @@ const EXCLUDED_MODEL_TOKENS = [
   'gemma-2', 'learnlm'
 ];
 
-const geminiModelCache = { models: [], fetchedAt: 0, lastWorking: null };
+const geminiModelCache = { models: [], fetchedAt: 0, lastWorking: null, keyHash: '' };
 
 const OPENAI_PROVIDERS = {
-  openai:        { label: 'OpenAI',              baseUrl: 'https://api.openai.com/v1',                               envKey: 'OPENAI_API_KEY',     defaultModel: 'gpt-4o-mini' },
-  openrouter:    { label: 'OpenRouter',          baseUrl: 'https://openrouter.ai/api/v1',                            envKey: 'OPENROUTER_API_KEY', defaultModel: 'openrouter/auto' },
-  groq:          { label: 'Groq',                baseUrl: 'https://api.groq.com/openai/v1',                          envKey: 'GROQ_API_KEY',       defaultModel: 'llama-3.3-70b-versatile' },
-  deepseek:      { label: 'DeepSeek',            baseUrl: 'https://api.deepseek.com/v1',                             envKey: 'DEEPSEEK_API_KEY',   defaultModel: 'deepseek-chat' },
-  mistral:       { label: 'Mistral',             baseUrl: 'https://api.mistral.ai/v1',                               envKey: 'MISTRAL_API_KEY',    defaultModel: 'mistral-small-latest' },
-  together:      { label: 'Together AI',         baseUrl: 'https://api.together.xyz/v1',                             envKey: 'TOGETHER_API_KEY',   defaultModel: 'meta-llama/Llama-3.3-70B-Instruct-Turbo' },
-  xai:           { label: 'xAI (Grok)',          baseUrl: 'https://api.x.ai/v1',                                     envKey: 'XAI_API_KEY',        defaultModel: 'grok-2-latest' },
-  google_openai: { label: 'Google (OpenAI API)', baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', envKey: 'GEMINI_API_KEY',     defaultModel: 'gemini-flash-lite-latest' },
+  openai:        { label: 'OpenAI',              baseUrl: 'https://api.openai.com/v1',                               envKey: 'OPENAI_API_KEY',     defaultModel: 'auto' },
+  openrouter:    { label: 'OpenRouter',          baseUrl: 'https://openrouter.ai/api/v1',                            envKey: 'OPENROUTER_API_KEY', defaultModel: 'auto' },
+  groq:          { label: 'Groq',                baseUrl: 'https://api.groq.com/openai/v1',                          envKey: 'GROQ_API_KEY',       defaultModel: 'auto' },
+  deepseek:      { label: 'DeepSeek',            baseUrl: 'https://api.deepseek.com/v1',                             envKey: 'DEEPSEEK_API_KEY',   defaultModel: 'auto' },
+  mistral:       { label: 'Mistral',             baseUrl: 'https://api.mistral.ai/v1',                               envKey: 'MISTRAL_API_KEY',    defaultModel: 'auto' },
+  together:      { label: 'Together AI',         baseUrl: 'https://api.together.xyz/v1',                             envKey: 'TOGETHER_API_KEY',   defaultModel: 'auto' },
+  xai:           { label: 'xAI (Grok)',          baseUrl: 'https://api.x.ai/v1',                                     envKey: 'XAI_API_KEY',        defaultModel: 'auto' },
+  google_openai: { label: 'Google (OpenAI API)', baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', envKey: 'GEMINI_API_KEY',     defaultModel: 'auto' },
   custom:        { label: 'Custom OpenAI',       baseUrl: cleanEnvVal(process.env.OPENAI_BASE_URL || ''),            envKey: 'OPENAI_API_KEY',     defaultModel: cleanEnvVal(process.env.OPENAI_MODEL || '') || 'auto' }
 };
 
@@ -85,66 +76,90 @@ function requestJsonUrl(targetUrl, method = 'GET', headers = {}, bodyStr = null,
 
 async function discoverGeminiModels(apiKey) {
   const now = Date.now();
-  if (!geminiModelCache.models.length || (now - geminiModelCache.fetchedAt > 300000)) {
-    try {
-      const out = await requestJsonUrl(
-        `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
-        'GET',
-        {},
-        null,
-        4000
-      );
-      const rawList = out?.data;
-      if (rawList && Array.isArray(rawList.models)) {
-        const rank = (name) => {
-          const ml = name.toLowerCase();
-          if (ml === 'gemini-flash-lite-latest') return 0;
-          if (ml === 'gemini-flash-latest') return 1;
-          if (ml === 'gemini-3.5-flash') return 2;
-          if (ml.includes('flash-lite') || ml.includes('flash')) return 3;
-          if (ml.includes('hydrogen')) return 4;
-          if (ml === 'gemini-2.5-flash' || ml === 'gemini-2.5-flash-lite') return 6;
-          if (ml.includes('pro') || ml.includes('neon') || ml.includes('carbon') || ml.includes('argon')) return 5;
-          return 4;
-        };
-        const filtered = rawList.models
-          .filter((item) => Array.isArray(item.supportedGenerationMethods) && item.supportedGenerationMethods.includes('generateContent'))
-          .map((item) => String(item.name || '').replace(/^models\//, '').trim())
-          .filter((name) => name && !EXCLUDED_MODEL_TOKENS.some((tok) => name.toLowerCase().includes(tok)))
-          .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
-        if (filtered.length > 0) {
-          geminiModelCache.models = filtered;
-          geminiModelCache.fetchedAt = now;
-        }
+  const keySig = apiKey.slice(-6);
+  if (!geminiModelCache.models.length || geminiModelCache.keyHash !== keySig || (now - geminiModelCache.fetchedAt > 300000)) {
+    const out = await requestJsonUrl(
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
+      'GET',
+      {},
+      null,
+      5000
+    );
+    if (out.status === 400 || out.status === 401 || out.status === 403) {
+      const msg = out.data?.error?.message || `HTTP ${out.status}`;
+      return { models: [], error: msg };
+    }
+    const rawList = out?.data;
+    if (rawList && Array.isArray(rawList.models)) {
+      const rank = (name) => {
+        const ml = name.toLowerCase();
+        if (ml === 'gemini-flash-latest') return 0;
+        if (ml === 'gemini-flash-lite-latest') return 1;
+        if (ml === 'gemini-4-hydrogen') return 2;
+        if (ml.includes('flash-lite') || ml.includes('flash')) return 3;
+        if (ml.includes('hydrogen')) return 4;
+        if (ml.includes('pro') || ml.includes('neon') || ml.includes('carbon') || ml.includes('argon')) return 5;
+        return 4;
+      };
+      const filtered = rawList.models
+        .filter((item) => Array.isArray(item.supportedGenerationMethods) && item.supportedGenerationMethods.includes('generateContent'))
+        .map((item) => String(item.name || '').replace(/^models\//, '').trim())
+        .filter((name) => name && !EXCLUDED_MODEL_TOKENS.some((tok) => name.toLowerCase().includes(tok)))
+        .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+      if (filtered.length > 0) {
+        geminiModelCache.models = filtered;
+        geminiModelCache.fetchedAt = now;
+        geminiModelCache.keyHash = keySig;
       }
-    } catch (_) {}
+    }
   }
 
   const ordered = [];
-  if (geminiModelCache.lastWorking) ordered.push(geminiModelCache.lastWorking);
+  if (geminiModelCache.lastWorking && geminiModelCache.keyHash === keySig) ordered.push(geminiModelCache.lastWorking);
   for (const m of geminiModelCache.models) if (!ordered.includes(m)) ordered.push(m);
-  for (const m of DEFAULT_FREE_MODELS) if (!ordered.includes(m)) ordered.push(m);
-  return ordered.slice(0, 8);
+  if (!ordered.length) ordered.push('gemini-4-hydrogen');
+  return { models: ordered.slice(0, 6), error: '' };
 }
 
-async function discoverOpenAIModel(baseUrl, apiKey = '') {
+async function discoverOpenAIModels(baseUrl, apiKey = '') {
   try {
     const cleanBase = baseUrl.replace(/\/chat\/completions\/?$/, '').replace(/\/+$/, '');
     const modelsUrl = cleanBase.endsWith('/v1') || cleanBase.includes('/v1beta/') ? `${cleanBase}/models` : `${cleanBase}/v1/models`;
     const headers = isRealEnvKey(apiKey) ? { Authorization: `Bearer ${cleanEnvVal(apiKey)}` } : {};
-    const out = await requestJsonUrl(modelsUrl, 'GET', headers, null, 3500);
+    const out = await requestJsonUrl(modelsUrl, 'GET', headers, null, 4500);
+    if (out.status === 401 || out.status === 403) {
+      return { models: [], error: out.data?.error?.message || `HTTP ${out.status}` };
+    }
     const list = Array.isArray(out?.data?.data) ? out.data.data : (Array.isArray(out?.data?.models) ? out.data.models : []);
     if (list.length > 0) {
-      const skip = /embed|whisper|tts|dall-e|moderation|realtime|audio|image|sora|babbage|davinci/i;
-      const chatItem = list.find((x) => !skip.test(x.id || x.name || '')) || list[0];
-      return chatItem.id || chatItem.name || '';
+      const skip = /embed|whisper|tts|dall-e|moderation|realtime|audio|image|sora|babbage|davinci|instruct|transcribe|search|codex|guard|vision-only/i;
+      const rank = (id) => {
+        const s = id.toLowerCase();
+        if (s.endsWith('/auto') || s === 'auto') return 0;
+        if (s.includes('latest') || s.endsWith('-chat')) return 1;
+        if (s.includes('flash') || s.includes('mini') || s.includes('small') || s.includes('instant')) return 2;
+        return 3;
+      };
+      const chatIds = list
+        .map((x) => String(x.id || x.name || '').trim())
+        .filter((id) => id && !skip.test(id))
+        .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+      return { models: chatIds.length ? chatIds.slice(0, 5) : [String(list[0].id || list[0].name || '')].filter(Boolean), error: '' };
     }
   } catch (_) {}
-  return '';
+  return { models: [], error: '' };
 }
 
 function getEnvKey(name) {
   return cleanEnvVal(process.env[name] || '');
+}
+
+function getAnyEnvKey(names) {
+  for (const n of names) {
+    const v = getEnvKey(n);
+    if (isRealEnvKey(v)) return v;
+  }
+  return '';
 }
 
 async function callOpenAICompatible({ provider = 'custom', endpoint = '', model = 'auto', messages = [], systemPrompt = '', userPrompt = '' }) {
@@ -164,54 +179,62 @@ async function callOpenAICompatible({ provider = 'custom', endpoint = '', model 
 
   const envKeyName = cfg.envKey || 'OPENAI_API_KEY';
   const apiKey = envKeyName
-    ? (getEnvKey(envKeyName) || (envKeyName === 'GEMINI_API_KEY' ? (getEnvKey('GOOGLE_API_KEY') || getEnvKey('GOOGLE_GENERATIVE_AI_API_KEY')) : ''))
+    ? (envKeyName === 'GEMINI_API_KEY'
+        ? getAnyEnvKey(['GEMINI_API_KEY', 'GOOGLE_API_KEY', 'GOOGLE_GENERATIVE_AI_API_KEY', 'GOOGLE_GEMINI_API_KEY', 'NEXT_PUBLIC_GEMINI_API_KEY', 'VITE_GEMINI_API_KEY'])
+        : envKeyName === 'OPENAI_API_KEY'
+          ? getAnyEnvKey(['OPENAI_API_KEY', 'OPENAI_KEY'])
+          : getEnvKey(envKeyName))
     : '';
   if (envKeyName && !isRealEnvKey(apiKey)) {
-    return { error: `مفتاح ${envKeyName} غير مضبوط في Environment Variables على Vercel.` };
+    return { error: `مفتاح ${envKeyName} غير واصل إلى خادم Vercel لهذا النشر.` };
   }
 
-  let chosenModel = (!model || model === 'auto') ? (cfg.defaultModel || 'auto') : model;
-  if (chosenModel === 'auto') {
-    if (provider === 'google_openai') {
-      const gModels = await discoverGeminiModels(apiKey);
-      chosenModel = gModels[0] || 'gemini-flash-latest';
-    } else {
-      chosenModel = (await discoverOpenAIModel(targetBase, apiKey)) || 'default';
-    }
+  let candidates = [];
+  if (model && model !== 'auto') {
+    candidates = [model];
+  } else if (cfg.defaultModel && cfg.defaultModel !== 'auto') {
+    candidates = [cfg.defaultModel];
+  } else if (provider === 'google_openai') {
+    const gDisc = await discoverGeminiModels(apiKey);
+    if (gDisc.error) return { error: `${cfg.label}: ${gDisc.error}` };
+    candidates = gDisc.models;
+  } else {
+    const oDisc = await discoverOpenAIModels(targetBase, apiKey);
+    if (oDisc.error) return { error: `${cfg.label}: ${oDisc.error}` };
+    candidates = oDisc.models.length ? oDisc.models : ['auto'];
   }
 
   const fwdMessages = Array.isArray(messages) && messages.length > 0
     ? messages
     : (systemPrompt ? [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }] : [{ role: 'user', content: userPrompt }]);
 
-  const payloadObj = { messages: fwdMessages, temperature: 0.7, max_tokens: 1024 };
-  if (chosenModel && chosenModel !== 'default') payloadObj.model = chosenModel;
-
   const headers = { 'Content-Type': 'application/json' };
   if (isRealEnvKey(apiKey)) headers.Authorization = `Bearer ${apiKey}`;
 
-  let res = await requestJsonUrl(chatUrl, 'POST', headers, JSON.stringify(payloadObj), 20000);
-  if ((!model || model === 'auto') && res.status === 404 && provider !== 'google_openai') {
-    const discoveredModel = await discoverOpenAIModel(targetBase, apiKey);
-    if (discoveredModel && discoveredModel !== chosenModel) {
-      payloadObj.model = chosenModel = discoveredModel;
-      res = await requestJsonUrl(chatUrl, 'POST', headers, JSON.stringify(payloadObj), 20000);
-    }
-  }
-  if (res.error) return { error: res.error };
+  let lastErr = '';
+  for (const chosenModel of candidates) {
+    const payloadObj = { messages: fwdMessages, temperature: 0.7, max_tokens: 1024 };
+    if (chosenModel && chosenModel !== 'default' && chosenModel !== 'auto') payloadObj.model = chosenModel;
 
-  const msg = res.data?.choices?.[0]?.message;
-  const reply = msg?.content || msg?.reasoning_content || res.data?.reply || '';
-  if (res.status >= 200 && res.status < 300 && reply) {
-    return {
-      text: reply,
-      reasoning: (msg?.content && msg?.reasoning_content) ? msg.reasoning_content : null,
-      model: res.data?.model || chosenModel || cfg.label,
-      provider: cfg.label
-    };
+    const res = await requestJsonUrl(chatUrl, 'POST', headers, JSON.stringify(payloadObj), 20000);
+    if (res.error) {
+      lastErr = res.error;
+      continue;
+    }
+    const msg = res.data?.choices?.[0]?.message;
+    const reply = msg?.content || msg?.reasoning_content || res.data?.reply || '';
+    if (res.status >= 200 && res.status < 300 && reply) {
+      return {
+        text: reply,
+        reasoning: (msg?.content && msg?.reasoning_content) ? msg.reasoning_content : null,
+        model: res.data?.model || chosenModel || cfg.label,
+        provider: cfg.label
+      };
+    }
+    lastErr = res.data?.error?.message || (typeof res.data?.error === 'string' ? res.data.error : '') || res.raw?.slice(0, 180) || `HTTP ${res.status}`;
+    if (res.status === 401 || res.status === 403) break;
   }
-  const errMsg = res.data?.error?.message || (typeof res.data?.error === 'string' ? res.data.error : '') || res.raw?.slice(0, 180) || `HTTP ${res.status}`;
-  return { error: `${cfg.label}: ${errMsg}` };
+  return { error: `${cfg.label}: ${lastErr || 'تعذر الاتصال'}` };
 }
 
 function readJsonBody(req) {
@@ -238,8 +261,30 @@ module.exports = async function handler(req, res) {
     return res.status(204).end();
   }
 
+  const envGeminiKeys = [];
+  for (const k of [
+    getEnvKey('GEMINI_API_KEY'),
+    getEnvKey('GOOGLE_API_KEY'),
+    getEnvKey('GOOGLE_GENERATIVE_AI_API_KEY'),
+    getEnvKey('GOOGLE_GEMINI_API_KEY'),
+    getEnvKey('NEXT_PUBLIC_GEMINI_API_KEY'),
+    getEnvKey('VITE_GEMINI_API_KEY')
+  ]) {
+    if (isRealEnvKey(k) && !envGeminiKeys.includes(k)) envGeminiKeys.push(k);
+  }
+
   if (req.method === 'GET') {
-    return res.status(200).json({ status: 'ok', runtime: 'vercel-serverless', endpoint: '/api/chat' });
+    const detected = {
+      google: envGeminiKeys.length > 0,
+      openai: isProviderKeyValid('openai', getAnyEnvKey(['OPENAI_API_KEY', 'OPENAI_KEY'])),
+      openrouter: isProviderKeyValid('openrouter', getEnvKey('OPENROUTER_API_KEY')),
+      groq: isProviderKeyValid('groq', getEnvKey('GROQ_API_KEY')),
+      deepseek: isProviderKeyValid('deepseek', getEnvKey('DEEPSEEK_API_KEY')),
+      mistral: isProviderKeyValid('mistral', getEnvKey('MISTRAL_API_KEY')),
+      together: isProviderKeyValid('together', getEnvKey('TOGETHER_API_KEY')),
+      xai: isProviderKeyValid('xai', getEnvKey('XAI_API_KEY'))
+    };
+    return res.status(200).json({ status: 'ok', runtime: 'vercel-serverless', endpoint: '/api/chat', providers_detected: detected });
   }
 
   const parsed = await readJsonBody(req);
@@ -252,7 +297,7 @@ module.exports = async function handler(req, res) {
   const clientApiKey = cleanEnvVal(parsed.apiKey || '');
 
   const candidateGeminiKeys = [];
-  for (const k of [clientApiKey, getEnvKey('GEMINI_API_KEY'), getEnvKey('GOOGLE_API_KEY'), getEnvKey('GOOGLE_GENERATIVE_AI_API_KEY')]) {
+  for (const k of [clientApiKey, ...envGeminiKeys]) {
     if (isRealEnvKey(k) && !candidateGeminiKeys.includes(k)) candidateGeminiKeys.push(k);
   }
   const effectiveKey = candidateGeminiKeys[0] || '';
@@ -313,10 +358,14 @@ module.exports = async function handler(req, res) {
             const txt = parts.map((p) => p.text || '').join('').trim();
             return { text: txt || null, model: modelName };
           };
-          const discovered = await discoverGeminiModels(apiKey);
+          const disc = await discoverGeminiModels(apiKey);
+          if (disc.error) {
+            lastGeminiError = `Google: ${disc.error}`;
+            continue;
+          }
           const models = (explicitModel && explicitModel !== 'auto')
-            ? [explicitModel, ...discovered.filter((m) => m !== explicitModel)]
-            : discovered;
+            ? [explicitModel, ...disc.models.filter((m) => m !== explicitModel)]
+            : disc.models;
 
           for (const m of models) {
             try {
@@ -358,13 +407,15 @@ module.exports = async function handler(req, res) {
     if (isRealEnvKey(getEnvKey('OPENAI_BASE_URL'))) return 'custom';
     if (isRealEnvKey(effectiveKey)) return 'google';
     for (const p of ['openai', 'openrouter', 'groq', 'deepseek', 'mistral', 'together', 'xai']) {
-      if (isProviderKeyValid(p, getEnvKey(OPENAI_PROVIDERS[p].envKey))) return p;
+      const kVal = p === 'openai' ? getAnyEnvKey(['OPENAI_API_KEY', 'OPENAI_KEY']) : getEnvKey(OPENAI_PROVIDERS[p].envKey);
+      if (isProviderKeyValid(p, kVal)) return p;
     }
     return 'google';
   };
 
   const startTime = Date.now();
   const chosenProvider = (provider === 'auto') ? pickAutoCloudProvider() : provider;
+  const allErrors = [];
 
   if (chosenProvider !== 'google') {
     const oaiRes = await callOpenAICompatible({
@@ -386,6 +437,7 @@ module.exports = async function handler(req, res) {
         latency_ms: latency
       });
     }
+    if (oaiRes?.error) allErrors.push(oaiRes.error);
     if (provider !== 'auto' || !isRealEnvKey(effectiveKey)) {
       return res.status(200).json({
         reply: `⚠️ [CLOUD OFFLINE] تعذر الاتصال بمزود ${chosenProvider}: ${oaiRes?.error || 'غير متاح'}`,
@@ -406,10 +458,13 @@ module.exports = async function handler(req, res) {
       latency_ms: Date.now() - startTime
     });
   }
+  if (lastGeminiError) allErrors.push(lastGeminiError);
 
   if (provider === 'auto') {
     for (const altP of ['openai', 'openrouter', 'groq', 'deepseek', 'mistral', 'together', 'xai']) {
-      if (isProviderKeyValid(altP, getEnvKey(OPENAI_PROVIDERS[altP].envKey))) {
+      if (altP === chosenProvider) continue;
+      const kVal = altP === 'openai' ? getAnyEnvKey(['OPENAI_API_KEY', 'OPENAI_KEY']) : getEnvKey(OPENAI_PROVIDERS[altP].envKey);
+      if (isProviderKeyValid(altP, kVal)) {
         const altRes = await callOpenAICompatible({
           provider: altP,
           endpoint: '',
@@ -428,15 +483,20 @@ module.exports = async function handler(req, res) {
             latency_ms: Date.now() - startTime
           });
         }
+        if (altRes?.error) allErrors.push(altRes.error);
       }
     }
   }
 
-  const reasonNote = lastGeminiError ? `\nتفاصيل الاتصال: ${lastGeminiError}` : '';
+  const reasonNote = allErrors.length ? `\nتفاصيل الاتصال: ${allErrors.join(' | ')}` : '';
+  const hasAnyProvider = candidateGeminiKeys.length > 0 || ['openai', 'openrouter', 'groq', 'deepseek', 'mistral', 'together', 'xai'].some((p) => {
+    const val = p === 'openai' ? getAnyEnvKey(['OPENAI_API_KEY', 'OPENAI_KEY']) : getEnvKey(OPENAI_PROVIDERS[p].envKey);
+    return isProviderKeyValid(p, val);
+  });
   return res.status(200).json({
-    reply: `⚠️ [CLOUD OFFLINE] تعذر الحصول على رد من السحابة (${candidateGeminiKeys.length ? 'تعذر الاتصال بالخادم السحابي' : 'المزود غير مفعل'}).${reasonNote}`,
+    reply: `⚠️ [CLOUD OFFLINE] ${hasAnyProvider ? 'تعذر الاتصال بالخادم السحابي.' : 'لا توجد مفاتيح مفعّلة واصلة لهذا النشر في Vercel Environment Variables (تأكد من إضافتها في Production/All Environments ثم Redeploy).'}${reasonNote}`,
     mode: 'cloud_offline',
-    model: 'Google Standard (غير متصل)',
+    model: 'Cloud (غير متصل)',
     latency_ms: Date.now() - startTime
   });
 };

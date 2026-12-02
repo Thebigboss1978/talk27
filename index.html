@@ -4,16 +4,17 @@
 <!--
 ================================================================================
 TIME STAMP (ISO-8601) : 2026-11-30T13:05:00-08:00 (UTC: 2026-11-30T21:05:00Z)
-SYSTEM IDENTITY       : outbox1product v4.5.0-OUTBOX1-BLANK-PERSONA
+SYSTEM IDENTITY       : seVen_Root_knowledge_Gates v4.6.0-SOVEREIGN-MEMORY
 ARCHITECTURE          : Head-Indexed Top-Down Pyramid inside Standalone Offline-First HTML
-THEME CONTRACT        : CSS-ONLY SWAP — Edit style#seVen-master-theme (or /public/seVen_theme.css) ONLY
-DATABASE CONTRACT     : IndexedDB "seVenDB" (v2: capsule_bodies | permissions_geo | analyzer_packages)
-BLACK BOOK DOSSIER    : /BLACK_BOOK.md (Master Index · History · Architecture · Manual · Next-Agent Slot)
-CONSTITUTION DOCS     : /BLACK_BOOK.md , /ARCHITECTURE/HUMAN_EDIT_INDEX.md , /ARCHITECTURE/MALIKA_TRUTH.md , /ARCHITECTURE/WORKSPACE_AUDIT_TRUTH.md
+THEME CONTRACT        : CSS-ONLY SWAP — Edit style#seVen-master-theme (or ./public/seVen_theme.css) ONLY
+DATABASE CONTRACT     : IndexedDB "seVenDB" (v3: capsule_bodies | permissions_geo | analyzer_packages | memory_snapshots) + Shared Disk Memory Vault (seVen_Memory_Vault.json)
+BLACK BOOK DOSSIER    : ./BLACK_BOOK.md (Master Index · History · Architecture · Manual · Next-Agent Slot)
+CONSTITUTION DOCS     : ./BLACK_BOOK.md , ./ARCHITECTURE/HUMAN_EDIT_INDEX.md , ./ARCHITECTURE/MALIKA_TRUTH.md , ./ARCHITECTURE/WORKSPACE_AUDIT_TRUTH.md
 DEFAULT PERSONA       : BLANK / EMPTY (Zero Forced System Prompt — Direct LLM or Database)
-FRONT PIPELINE LOGIC  : [Input] -> [Blank Persona (0 system)] -> [Auto-Discovery (./ | ../seVen_Root_knowledge_Gates | :7782)] -> [DB / LLM Direct] -> [:7780 Voice]
+FRONT PIPELINE LOGIC  : [Input] -> [Blank Persona (0 system)] -> [Auto-Discovery (./ | seVen_Root_knowledge_Gates | :7782)] -> [DB / LLM Direct] -> [:7780 Voice]
+MEMORY BRIDGE         : Shared Memory Vault (/api/memory/state on :3000 & :7782) + seVenDB + BroadcastChannel + localStorage
 KNOWLEDGE GATE (:7782): http://127.0.0.1:7782/ (server.py — Knowledge, Skills, Info, Reports & Router)
-PYTHON BRIDGE         : /Backend/agent7_bridge.py (:7781, pure stdlib)
+PYTHON BRIDGE         : ./Backend/agent7_bridge.py (:7781, pure stdlib)
 AMBIENT VOICE PORT    : http://127.0.0.1:7780/v1/ambient/speak (Loaded Model -> Ambient Voice)
 ================================================================================
 [ AGENT HEAD MANIFEST — READ THIS HEADER FIRST BEFORE TOUCHING ANY LINE BELOW ]
@@ -95,10 +96,10 @@ NOTICE FOR ALL FUTURE AGENTS:
 <meta name="app-id" content="seVen-sovereign-777">
 <meta name="last-updated-timestamp" content="2026-11-30T10:00:00-08:00">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23080808'/><circle cx='50' cy='50' r='38' fill='none' stroke='%23d4af37' stroke-width='6'/><text x='50' y='63' font-size='38' font-weight='900' fill='%23f2d979' text-anchor='middle' font-family='sans-serif'>7</text></svg>">
-<title>outbox1product · seVen OS — بوابة البرسونا الفارغة والاكتشاف الآلي (:7782)</title>
-<meta name="description" content="منظومة seVen OS v4.4.0 السيادية — فهرس معكوس سريع، Agent7 Python، Terminal، ملء الشاشة وإيماءات العمق، قاعدة seVenDB، ومصنع JSON 5 في 1.">
-<meta property="og:title" content="AlArabClub777 seVen OS — المنظومة الموحدة">
-<meta property="og:description" content="بوابة المعرفة الداخلية ومصنع JSON التحليلي 5 في 1 وجسر Agent7 في ملف HTML واحد مستقل 100% أوفلاين.">
+<title>seVen OS · seVen_Root_knowledge_Gates — البوابة السيادية والذاكرة المشتركة</title>
+<meta name="description" content="منظومة seVen_Root_knowledge_Gates السيادية — ذاكرة موحدة عبر المتصفحات والنوافذ، فهرس معكوس سريع، Agent7، قاعدة seVenDB، ومصنع JSON 5 في 1.">
+<meta property="og:title" content="AlArabClub777 · seVen_Root_knowledge_Gates">
+<meta property="og:description" content="بوابة المعرفة الداخلية والذاكرة المشتركة عبر كل النوافذ والمتصفحات في ملف HTML واحد مستقل 100% أوفلاين.">
 
 <!-- Web3 / Browser Extension Global Error Shield -->
 <script>
@@ -319,7 +320,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   z-index: 4;
 }
 
-/* Layered Book Volume Surfaces & Subtle Champagne Mouse-Leave Foil Sheen */
+/* Layered Book Volume Surfaces & Subtle Champagne Foil Sheen (Pointer-Stable, Zero Transform Jump) */
 .book-layer {
   position: relative;
   overflow: hidden;
@@ -328,7 +329,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
     0 2px 0 #13161e,
     0 4px 0 #0c0e14,
     0 8px 20px rgba(0, 0, 0, 0.48);
-  transition: border-color 0.3s ease, transform 0.25s ease, box-shadow 0.35s ease;
+  transition: border-color 0.22s ease, box-shadow 0.25s ease;
 }
 
 .book-layer::after {
@@ -339,12 +340,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   border-radius: inherit;
   background: radial-gradient(
     260px circle at var(--mx, 50%) var(--my, 0%),
-    rgba(235, 208, 122, 0.11),
-    rgba(212, 175, 55, 0.03) 48%,
+    rgba(235, 208, 122, 0.09),
+    rgba(212, 175, 55, 0.02) 48%,
     transparent 74%
   );
   opacity: 0;
-  transition: opacity 0.65s ease;
+  transition: opacity 0.45s ease;
 }
 
 .book-layer:hover {
@@ -358,18 +359,18 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
     0 12px 26px rgba(0, 0, 0, 0.65);
 }
 
-.book-layer:hover::after { opacity: 0.72; }
+.book-layer:hover::after { opacity: 0.65; }
 
 .book-layer.book-sheen-leave::after {
-  opacity: 0.98;
-  transition: opacity 0.58s ease-out;
+  opacity: 0.85;
+  transition: opacity 0.48s ease-out;
 }
 
 .book-layer.book-sheen-leave {
-  border-color: rgba(235, 208, 122, 0.52);
+  border-color: rgba(235, 208, 122, 0.48);
 }
 
-/* Distant Alive Signal (When Approaching or Scrolling Past Without Activating) */
+/* Distant Alive Signal (Pure Border/Glow, Zero Coordinate Movement) */
 .book-layer.alive-distant,
 .workspace-pane.alive-distant {
   border-color: rgba(95, 214, 255, 0.34);
@@ -379,10 +380,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
     0 4px 16px rgba(0, 0, 0, 0.55);
 }
 
-/* Smart Depth Spotlight (Double-Click / 2-Finger Focus + Non-Disappearing Receded Layers) */
+/* Smart Depth Spotlight (Fixed Coordinates — No Scaling/Translation Under Cursor) */
 .workspace-pane.layer-spotlight {
   border-color: rgba(235, 208, 122, 0.75) !important;
-  transform: translateY(-2px) scale(1.004);
   opacity: 1 !important;
   filter: none !important;
   z-index: 6;
@@ -393,15 +393,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 
 .workspace-pane.layer-receded {
-  transform: scale(0.986);
-  opacity: 0.62;
-  filter: saturate(0.76) brightness(0.84);
+  opacity: 0.72;
+  filter: saturate(0.84) brightness(0.9);
   z-index: 1;
 }
 
 .workspace-pane.layer-receded:hover {
-  opacity: 0.9;
-  filter: saturate(0.95) brightness(0.96);
+  opacity: 0.96;
+  filter: saturate(0.96) brightness(0.98);
 }
 
 /* Terminal & Agent7 Bridge Strip inside Services Drawer */
@@ -618,7 +617,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   background: var(--gold2);
   color: #090a0d;
   border-color: var(--gold2);
-  font-weight: 800;
 }
 
 .btn-icon:disabled, #send-btn:disabled {
@@ -795,18 +793,25 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .counter-card.danger { border-color: rgba(255, 107, 107, 0.55); }
 .counter-card.danger .counter-num { color: var(--bad); }
 
-/* First-Boot Sovereign Geo + Local Storage Permission Ribbon */
+/* First-Boot Sovereign Geo + Local Storage Permission Ribbon (Floating Overlay — Zero Page Layout Shift) */
 .sovereign-perm-banner {
   display: none;
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94vw, 920px);
+  z-index: 9800;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 7px 11px;
-  border-radius: 9px;
-  background: linear-gradient(90deg, rgba(212, 175, 55, 0.10), rgba(95, 214, 255, 0.06));
-  border: 1px solid rgba(235, 208, 122, 0.45);
-  box-shadow: 0 0 16px rgba(235, 208, 122, 0.10);
+  padding: 8px 13px;
+  border-radius: 10px;
+  background: rgba(16, 19, 26, 0.97);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(235, 208, 122, 0.55);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), 0 0 18px rgba(235, 208, 122, 0.14);
   font-size: 11px;
   color: var(--ink-soft);
 }
@@ -869,7 +874,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   box-shadow:
     0 0 12px rgba(235, 208, 122, 0.22),
     0 0 0 1px rgba(235, 208, 122, 0.15) inset;
-  font-weight: 700;
 }
 
 /* ----------------------------------------------------------------------------
@@ -985,12 +989,13 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   padding: 3.5px 9px;
   border-radius: 6px;
   font-size: 10.5px;
+  font-weight: 600;
   cursor: pointer;
   background: transparent;
   border: 1px solid transparent;
   color: var(--muted);
   white-space: nowrap;
-  transition: all 0.15s ease;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -1001,7 +1006,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .session-tab.active {
   background: rgba(212, 175, 55, 0.14);
   color: var(--gold2);
-  font-weight: 700;
   border-color: rgba(235, 208, 122, 0.68);
   box-shadow: 0 0 10px rgba(235, 208, 122, 0.2);
 }
@@ -1033,13 +1037,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   padding: 3.5px 8.5px;
   border-radius: 6px;
   font-size: 10.5px;
+  font-weight: 600;
   font-family: var(--mono);
   cursor: pointer;
   background: var(--panel-inset);
   border: 1px solid var(--hairline);
   color: var(--ink-soft);
   white-space: nowrap;
-  transition: all 0.15s ease;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
 }
 
 .persona-btn:hover, .hat-btn:hover {
@@ -1050,7 +1055,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .persona-btn.active {
   background: rgba(54, 220, 145, 0.15);
   color: var(--ok);
-  font-weight: 700;
   border-color: rgba(54, 220, 145, 0.72);
   box-shadow: 0 0 11px rgba(54, 220, 145, 0.24);
 }
@@ -1058,7 +1062,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .hat-btn.active {
   background: rgba(212, 175, 55, 0.16);
   color: var(--gold2);
-  font-weight: 700;
   border-color: rgba(235, 208, 122, 0.75);
   box-shadow: 0 0 11px rgba(235, 208, 122, 0.26);
 }
@@ -1437,7 +1440,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   color: var(--gold2);
   border-color: rgba(235, 208, 122, 0.78);
   box-shadow: 0 0 11px rgba(235, 208, 122, 0.24);
-  font-weight: 700;
 }
 
 .ana-output-area {
@@ -1957,14 +1959,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
         </div>
       </div>
 
-      <!-- Execution Mode Switcher (Clean Requested Options) -->
+      <!-- Execution Mode Switcher (Capsule Gate vs Direct External/Local AI) -->
       <div class="strip-bar">
-        <span class="strip-title">🧠 نطاق المعرفة:</span>
+        <span class="strip-title">🧠 البوابة والمحرك:</span>
         <div class="strip-btns">
-          <button type="button" class="hat-btn active" id="hat-smart" onclick="setEngineHat('smart')" title="أوفلاين 100% عبر العقد المعرفية + الكبسولات">🧠 المعرفة الشاملة</button>
-          <button type="button" class="hat-btn" id="hat-capsules" onclick="setEngineHat('capsules')" title="أوفلاين 100% من الكبسولات المحفوظة فقط">📚 الكبسولات</button>
-          <button type="button" class="hat-btn" id="hat-cloud" onclick="setEngineHat('cloud')" title="يتصل بالسحابة (/api/chat عبر .env) ويرتد للمعرفة الداخلية أوفلاين">☁️ السحابي</button>
-          <button type="button" class="hat-btn" id="hat-local" onclick="setEngineHat('local')" title="يتصل بالعقدة المحلية مع بث SSE ويرتد للمعرفة الداخلية عند الإغلاق">🛡️ المحلي</button>
+          <button type="button" class="hat-btn active" id="hat-smart" onclick="setEngineHat('smart')" title="يبحث في الكبسولات أولاً ويُمرّر تلقائياً للذكاء الاصطناعي (المحلي أو السحابي) عند المحادثة المفتوحة">⚡ هجين (كبسولات + AI)</button>
+          <button type="button" class="hat-btn" id="hat-capsules" onclick="setEngineHat('capsules')" title="التحدث مع بوابة الكبسولات وذاكرة seVenDB فقط بدون استدعاء ذكاء خارجي">📦 بوابة الكبسولات (seVenDB)</button>
+          <button type="button" class="hat-btn" id="hat-cloud" onclick="setEngineHat('cloud')" title="التحدث مباشرة مع الذكاء الاصطناعي السحابي">☁️ ذكاء اصطناعي سحابي</button>
+          <button type="button" class="hat-btn" id="hat-local" onclick="setEngineHat('local')" title="التحدث مباشرة مع الذكاء الاصطناعي المحلي (:7777 / :11434 / :1234)">🛡️ ذكاء اصطناعي محلي</button>
         </div>
       </div>
 
@@ -2350,10 +2352,10 @@ const PERSONAS_CONFIG = {
   Blank: {
     id: 'Blank',
     name: 'Blank (مباشر بدون برسونا)',
-    title: 'وضع البرسونا الفارغة — يُرسل الطلب للـ LLM بلا توجيه مفروض أو يُجيب من قاعدة البيانات',
-    greeting: 'وضع البرسونا الفارغة (Blank) مفعّل افتراضياً: تُرسل الطلبات للـ LLM بدون أي شخصية مفروضة، مع اكتشاف تلقائي لمسارات الملفات وبوابة المعرفة (:7782).',
+    title: 'وضع البرسونا الفارغة — يتحدث مباشرة مع الـ LLM أو بوابة الكبسولات بدون شخصية مفروضة',
+    greeting: 'جاهز للعمل من ذاكرة seVenDB والكبسولات مع التمرير التلقائي للذكاء الاصطناعي المتاح عند الحاجة (بلا شخصية مفروضة).',
     prefixReply: (sourceLabel, body) => body,
-    missingReply: 'لا توجد نتيجة مطابقة في قاعدة البيانات الحالية. بدّل إلى السحابي أو المحلي للإرسال المباشر إلى الـ LLM، أو استعلم من بوابة المعرفة :7782.'
+    missingReply: 'لم يُعثر على نص مطابق في الكبسولات المحفوظة حالياً.'
   },
   seVen: {
     id: 'seVen',
@@ -2366,7 +2368,7 @@ const PERSONAS_CONFIG = {
   Malika: {
     id: 'Malika',
     name: 'مليكة',
-    canonicalSource: 'PERSONA/MALIKA_PERSONA.md',
+    canonicalSource: 'PERSONA/PERSONA.md',
     title: 'خبيرة الأهرامات ونزلة السمان - AlArab Club 777 (ملف برسونا واحد معتمد)',
     greeting: 'أهلاً بك يا زعيم! أنا مليكة خبيرة الأهرامات ونزلة السمان من AlArab Club 777. شغالة معاك مباشرة من الذاكرة الداخلية وجاهزة لأي سؤال يخص الجيزة والأهرامات والنادي.',
     prefixReply: (sourceLabel, body) => `من عيوني يا زعيم (${sourceLabel}):\n\n${body}`,
@@ -2511,19 +2513,21 @@ const SEED_CONSTITUTION_CAPSULE = {
 };
 
 /* ============================================================================
-   SERVICE 01 : INDEXEDDB (`seVenDB` v2) VAULT + LEGACY MIGRATION SERVICE
-   Specialty  : Durable offline client persistence across capsule_bodies,
-                permissions_geo, and analyzer_packages stores.
+   SERVICE 01 : INDEXEDDB (`seVenDB` v4) PRIMARY MEMORY & CAPSULE VAULT
+   Specialty  : Authoritative persistent source storing capsule_bodies,
+                capsules_meta, chat_sessions, permissions_geo, analyzer_packages,
+                and memory_snapshots across reloads and tabs.
    ============================================================================ */
 const SOVEREIGN_DB_NAME = 'seVenDB';
-const SOVEREIGN_DB_VERSION = 2;
+const SOVEREIGN_DB_VERSION = 4;
+let _initialHydrationComplete = false;
 
 function initIndexedDB() {
   return new Promise((resolve) => {
     try {
       if (typeof indexedDB === 'undefined') { resolve(null); return; }
       let settled = false;
-      const timer = setTimeout(() => { if (!settled) { settled = true; resolve(null); } }, 1400);
+      const timer = setTimeout(() => { if (!settled) { settled = true; resolve(null); } }, 1600);
       const request = indexedDB.open(SOVEREIGN_DB_NAME, SOVEREIGN_DB_VERSION);
       request.onupgradeneeded = (e) => {
         try {
@@ -2531,11 +2535,20 @@ function initIndexedDB() {
           if (!db.objectStoreNames.contains('capsule_bodies')) {
             db.createObjectStore('capsule_bodies', { keyPath: 'id' });
           }
+          if (!db.objectStoreNames.contains('capsules_meta')) {
+            db.createObjectStore('capsules_meta', { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains('chat_sessions')) {
+            db.createObjectStore('chat_sessions', { keyPath: 'id' });
+          }
           if (!db.objectStoreNames.contains('permissions_geo')) {
             db.createObjectStore('permissions_geo', { keyPath: 'key' });
           }
           if (!db.objectStoreNames.contains('analyzer_packages')) {
             db.createObjectStore('analyzer_packages', { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains('memory_snapshots')) {
+            db.createObjectStore('memory_snapshots', { keyPath: 'key' });
           }
         } catch (_) {}
       };
@@ -2611,6 +2624,40 @@ async function getStoreRecordFromSeVenDB(storeName, key) {
   });
 }
 
+async function getAllRecordsFromSeVenDB(storeName) {
+  if (!idbDatabase) await initIndexedDB();
+  if (!idbDatabase || !idbDatabase.objectStoreNames.contains(storeName)) return [];
+  return new Promise((resolve) => {
+    try {
+      const tx = idbDatabase.transaction(storeName, 'readonly');
+      const req = tx.objectStore(storeName).getAll();
+      req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+      req.onerror = () => resolve([]);
+    } catch (_) {
+      resolve([]);
+    }
+  });
+}
+
+async function saveAllRecordsInSeVenDB(storeName, list, clearFirst = false) {
+  if (!idbDatabase) await initIndexedDB();
+  if (!idbDatabase || !idbDatabase.objectStoreNames.contains(storeName)) return false;
+  return new Promise((resolve) => {
+    try {
+      const tx = idbDatabase.transaction(storeName, 'readwrite');
+      const store = tx.objectStore(storeName);
+      if (clearFirst) store.clear();
+      (list || []).forEach((item) => {
+        if (item && typeof item === 'object' && item.id) store.put(item);
+      });
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    } catch (_) {
+      resolve(false);
+    }
+  });
+}
+
 async function saveCapsuleBodyToDisk(id, textContent) {
   memoryCapsuleFallback.set(id, textContent);
   if (!idbDatabase) await initIndexedDB();
@@ -2637,7 +2684,11 @@ async function getCapsuleBodyFromDisk(id) {
       const tx = idbDatabase.transaction('capsule_bodies', 'readonly');
       const store = tx.objectStore('capsule_bodies');
       const req = store.get(id);
-      req.onsuccess = () => resolve(req.result ? req.result.content : (memoryCapsuleFallback.get(id) || null));
+      req.onsuccess = () => {
+        const val = req.result ? req.result.content : (memoryCapsuleFallback.get(id) || null);
+        if (val !== null) memoryCapsuleFallback.set(id, val);
+        resolve(val);
+      };
       req.onerror = () => resolve(memoryCapsuleFallback.get(id) || null);
     } catch (_) {
       resolve(memoryCapsuleFallback.get(id) || null);
@@ -2651,9 +2702,10 @@ async function deleteCapsuleBodyFromDisk(id) {
   if (!idbDatabase) return true;
   return new Promise((resolve) => {
     try {
-      const tx = idbDatabase.transaction('capsule_bodies', 'readwrite');
-      const store = tx.objectStore('capsule_bodies');
-      store.delete(id);
+      const names = ['capsule_bodies'];
+      if (idbDatabase.objectStoreNames.contains('capsules_meta')) names.push('capsules_meta');
+      const tx = idbDatabase.transaction(names, 'readwrite');
+      names.forEach(n => { try { tx.objectStore(n).delete(id); } catch (_) {} });
       tx.oncomplete = () => resolve(true);
       tx.onerror = () => resolve(false);
     } catch (_) {
@@ -2668,9 +2720,10 @@ async function clearAllCapsuleBodiesFromDisk() {
   if (!idbDatabase) return true;
   return new Promise((resolve) => {
     try {
-      const tx = idbDatabase.transaction('capsule_bodies', 'readwrite');
-      const store = tx.objectStore('capsule_bodies');
-      store.clear();
+      const names = ['capsule_bodies'];
+      if (idbDatabase.objectStoreNames.contains('capsules_meta')) names.push('capsules_meta');
+      const tx = idbDatabase.transaction(names, 'readwrite');
+      names.forEach(n => { try { tx.objectStore(n).clear(); } catch (_) {} });
       tx.oncomplete = () => resolve(true);
       tx.onerror = () => resolve(false);
     } catch (_) {
@@ -2679,9 +2732,39 @@ async function clearAllCapsuleBodiesFromDisk() {
   });
 }
 
-async function loadKnowledgeIndex() {
+async function loadKnowledgeIndex(deferSync = false) {
   await initIndexedDB();
   const mergedMap = new Map();
+
+  // 1. Primary Source: IndexedDB seVenDB (capsules_meta + capsule_bodies + memory_snapshots)
+  try {
+    const [dbMetaRows, dbBodyRows, dbSnap] = await Promise.all([
+      getAllRecordsFromSeVenDB('capsules_meta'),
+      getAllRecordsFromSeVenDB('capsule_bodies'),
+      getStoreRecordFromSeVenDB('memory_snapshots', 'latest_chat_state')
+    ]);
+    dbMetaRows.filter(c => c && c.id && c.name).forEach(c => mergedMap.set(c.id, c));
+    if (dbSnap && Array.isArray(dbSnap.capsulesIndex)) {
+      dbSnap.capsulesIndex.filter(c => c && c.id && c.name).forEach(c => {
+        if (!mergedMap.has(c.id)) mergedMap.set(c.id, c);
+      });
+    }
+    dbBodyRows.forEach(row => {
+      if (!row || !row.id || typeof row.content !== 'string') return;
+      memoryCapsuleFallback.set(row.id, row.content);
+      if (!mergedMap.has(row.id)) {
+        mergedMap.set(row.id, {
+          id: row.id,
+          name: row.id === SEED_CONSTITUTION_CAPSULE.id ? SEED_CONSTITUTION_CAPSULE.name : `📦 كبسولة (${row.id})`,
+          size: row.content.length || 1024,
+          snippet: row.content.slice(0, 300) + (row.content.length > 300 ? '...' : ''),
+          time: row.updated_at ? new Date(row.updated_at).toISOString() : new Date().toISOString()
+        });
+      }
+    });
+  } catch (_) {}
+
+  // 2. Legacy / localStorage Index Merge
   try {
     const rawV35 = localStorage.getItem('sovereign_capsules_index_v3.5');
     if (rawV35) {
@@ -2711,16 +2794,20 @@ async function loadKnowledgeIndex() {
     }];
     await saveCapsuleBodyToDisk(SEED_CONSTITUTION_CAPSULE.id, SEED_CONSTITUTION_CAPSULE.body);
   }
-  saveKnowledgeIndex();
+  saveKnowledgeIndex(deferSync);
 }
 
-function saveKnowledgeIndex() {
+function saveKnowledgeIndex(skipVaultPush = false) {
   try {
     localStorage.setItem(STORAGE_KEYS.CAPSULES_INDEX, JSON.stringify(localKnowledgeIndex));
   } catch (e) {}
+  saveAllRecordsInSeVenDB('capsules_meta', localKnowledgeIndex, true).catch(() => {});
   if (typeof KNOWLEDGE_INVERTED_INDEX !== 'undefined') KNOWLEDGE_INVERTED_INDEX.built = false;
   updateCounterScreens();
   updateTelemetrySha256Hook();
+  if (!skipVaultPush && _initialHydrationComplete && typeof scheduleSharedMemorySync === 'function') {
+    scheduleSharedMemorySync();
+  }
 }
 
 function purgeRamMemory() {
@@ -2878,10 +2965,285 @@ async function handleCapsuleJSONImport(e) {
 }
 
 /* ============================================================================
-   SECTOR 08 : JS — SESSIONS, FILE/FOLDER GRINDER, MODALS & UI HELPERS
+   SECTOR 08 : JS — SESSIONS, SHARED MEMORY VAULT SYNC, MODALS & UI HELPERS
    ============================================================================ */
 let sessions = [];
 let activeSessionId = null;
+
+const MEMORY_SYNC_TAB_ID = 'tab_' + Math.random().toString(36).slice(2, 10);
+let _memoryUpdatedAt = 0;
+let _memorySyncChannel = null;
+let _memoryPushTimer = null;
+let _memoryPullBusy = false;
+
+try {
+  if (typeof BroadcastChannel !== 'undefined') {
+    _memorySyncChannel = new BroadcastChannel('seVen_sovereign_memory_v1');
+  }
+} catch (_) {}
+
+function isRealConversationSession(sess) {
+  if (!sess || !Array.isArray(sess.messages)) return false;
+  if (sess.id === 'session_1700000001000' && sess.title === 'تواصل اختبار') return false;
+  return sess.messages.length > 1 || sess.messages.some(m => m && m.sender === 'user');
+}
+
+function getSessionTimestamp(sess) {
+  const explicit = Number(sess?.updatedAt) || 0;
+  if (explicit) return explicit;
+  const m = String(sess?.id || '').match(/(\d{10,13})/);
+  return m ? Number(m[1]) : 0;
+}
+
+function scrollMessagesToLastLetter() {
+  const el = DOM.messagesEl;
+  if (!el) return;
+  const jump = () => {
+    try { el.scrollTop = el.scrollHeight; } catch (_) {}
+  };
+  jump();
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(jump);
+  }
+  setTimeout(jump, 45);
+}
+
+function buildSharedMemoryPayload(includeBodies = true) {
+  const bodiesObj = {};
+  if (includeBodies) {
+    memoryCapsuleFallback.forEach((v, k) => {
+      if (typeof v === 'string' && v.length <= 200000) bodiesObj[k] = v;
+    });
+  }
+  return {
+    version: 1,
+    updatedAt: Math.max(_memoryUpdatedAt, Date.now()),
+    activeSessionId: activeSessionId || '',
+    sessions,
+    capsulesIndex: localKnowledgeIndex,
+    capsuleBodies: bodiesObj,
+    personaId: RUNTIME_STATE.currentPersonaId,
+    engineHat: RUNTIME_STATE.currentEngineHat,
+    tokenUsageTotal: RUNTIME_STATE.tokenUsageTotal,
+    sourceTabId: MEMORY_SYNC_TAB_ID
+  };
+}
+
+function getMemoryVaultEndpoints() {
+  const isFileProto = typeof window !== 'undefined' && window.location?.protocol === 'file:';
+  // Never force :3000 from file://; use relative /api/memory/state when served via HTTP + :7782 local Python bridge
+  return isFileProto
+    ? ['http://127.0.0.1:7782/api/memory/state']
+    : ['/api/memory/state', 'http://127.0.0.1:7782/api/memory/state'];
+}
+
+function applyMergedMemorySnapshot(incoming, renderUi = true) {
+  if (!incoming || typeof incoming !== 'object') return false;
+  const sessMap = new Map();
+  const consider = (s) => {
+    if (!s || typeof s !== 'object' || !s.id || !Array.isArray(s.messages)) return;
+    const prev = sessMap.get(s.id);
+    if (!prev) { sessMap.set(s.id, s); return; }
+    const prevReal = isRealConversationSession(prev);
+    const curReal = isRealConversationSession(s);
+    if (curReal && !prevReal) { sessMap.set(s.id, s); return; }
+    if (prevReal && !curReal) return;
+    if (s.messages.length > prev.messages.length) { sessMap.set(s.id, s); return; }
+    if (s.messages.length === prev.messages.length && getSessionTimestamp(s) > getSessionTimestamp(prev)) {
+      sessMap.set(s.id, s);
+    }
+  };
+
+  sessions.forEach(consider);
+  (Array.isArray(incoming.sessions) ? incoming.sessions : []).forEach(consider);
+
+  let mergedSessions = Array.from(sessMap.values());
+  if (mergedSessions.some(isRealConversationSession)) {
+    mergedSessions = mergedSessions.filter(isRealConversationSession);
+  }
+  mergedSessions.sort((a, b) => getSessionTimestamp(a) - getSessionTimestamp(b));
+
+  const uiSignature = (list, activeId, caps) => JSON.stringify({
+    activeId,
+    capsCount: caps.length,
+    s: list.map(x => [x.id, x.title, x.messages?.length || 0, x.messages?.[x.messages.length - 1]?.text || ''])
+  });
+  const prevUiSig = uiSignature(sessions, activeSessionId, localKnowledgeIndex);
+
+  if (mergedSessions.length > 0) {
+    sessions = mergedSessions;
+  }
+
+  const inUpdated = Number(incoming.updatedAt) || 0;
+  const curHasReal = sessions.some(s => s.id === activeSessionId && isRealConversationSession(s));
+  const inHasActive = Boolean(incoming.activeSessionId && sessions.some(s => s.id === incoming.activeSessionId));
+  if (inHasActive && (!curHasReal || inUpdated > _memoryUpdatedAt)) {
+    activeSessionId = incoming.activeSessionId;
+  } else if (!activeSessionId || !sessions.some(s => s.id === activeSessionId)) {
+    activeSessionId = sessions.length > 0 ? sessions[sessions.length - 1].id : activeSessionId;
+  }
+
+  if (Array.isArray(incoming.capsulesIndex) && incoming.capsulesIndex.length > 0) {
+    const capMap = new Map();
+    [...localKnowledgeIndex, ...incoming.capsulesIndex].forEach(c => {
+      if (c && typeof c === 'object' && c.id && c.name) capMap.set(c.id, c);
+    });
+    localKnowledgeIndex = Array.from(capMap.values());
+  }
+
+  if (incoming.capsuleBodies && typeof incoming.capsuleBodies === 'object') {
+    Object.entries(incoming.capsuleBodies).forEach(([cid, body]) => {
+      if (typeof body === 'string' && !memoryCapsuleFallback.has(cid)) {
+        saveCapsuleBodyToDisk(cid, body).catch(() => {});
+      }
+    });
+  }
+
+  if (Number(incoming.tokenUsageTotal) > RUNTIME_STATE.tokenUsageTotal) {
+    RUNTIME_STATE.tokenUsageTotal = Number(incoming.tokenUsageTotal);
+  }
+  if (inUpdated > _memoryUpdatedAt) {
+    _memoryUpdatedAt = inUpdated;
+  }
+
+  const newUiSig = uiSignature(sessions, activeSessionId, localKnowledgeIndex);
+  const uiChanged = prevUiSig !== newUiSig;
+
+  if (uiChanged) {
+    try {
+      localStorage.setItem(STORAGE_KEYS.CHAT_SESSIONS, JSON.stringify(sessions));
+      if (activeSessionId) localStorage.setItem(STORAGE_KEYS.ACTIVE_SESSION, activeSessionId);
+      localStorage.setItem(STORAGE_KEYS.CAPSULES_INDEX, JSON.stringify(localKnowledgeIndex));
+    } catch (_) {}
+    saveAllRecordsInSeVenDB('chat_sessions', sessions, true).catch(() => {});
+    saveAllRecordsInSeVenDB('capsules_meta', localKnowledgeIndex, true).catch(() => {});
+  }
+
+  if (uiChanged && renderUi) {
+    renderSessionsTabs();
+    renderActiveMessages();
+    updateCounterScreens();
+    updateTokenCounterUI();
+  }
+  return uiChanged;
+}
+
+async function persistSnapshotInSeVenDB(payload) {
+  try {
+    await saveStoreRecordInSeVenDB('memory_snapshots', { key: 'latest_chat_state', ...payload });
+  } catch (_) {}
+}
+
+async function pushSharedMemoryToHost(useKeepalive = false) {
+  if (!_initialHydrationComplete) return false;
+  if (typeof fetch !== 'function') return false;
+  const payload = buildSharedMemoryPayload(true);
+  persistSnapshotInSeVenDB(payload);
+  saveAllRecordsInSeVenDB('chat_sessions', sessions, true).catch(() => {});
+  if (!sessions.some(isRealConversationSession) && localKnowledgeIndex.length <= 1) {
+    return false;
+  }
+  const endpoints = getMemoryVaultEndpoints();
+  for (const url of endpoints) {
+    const ctrl = !useKeepalive && typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 2000) : null;
+    try {
+      const opts = {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      };
+      if (useKeepalive) opts.keepalive = true;
+      if (ctrl) opts.signal = ctrl.signal;
+      const res = await fetch(url, opts);
+      if (timer) clearTimeout(timer);
+      if (res.ok) return true;
+    } catch (_) {
+      if (timer) clearTimeout(timer);
+    }
+  }
+  return false;
+}
+
+function scheduleSharedMemorySync() {
+  if (!_initialHydrationComplete) return;
+  _memoryUpdatedAt = Date.now();
+  const snap = buildSharedMemoryPayload(false);
+  persistSnapshotInSeVenDB(snap);
+  saveAllRecordsInSeVenDB('chat_sessions', sessions, true).catch(() => {});
+  if (_memorySyncChannel) {
+    try { _memorySyncChannel.postMessage({ type: 'STATE_UPDATED', payload: snap }); } catch (_) {}
+  }
+  clearTimeout(_memoryPushTimer);
+  _memoryPushTimer = setTimeout(() => { pushSharedMemoryToHost(false); }, 160);
+}
+
+async function hydrateSharedMemoryFromAllStores() {
+  if (_memoryPullBusy) return false;
+  _memoryPullBusy = true;
+  let anyChanged = false;
+  try {
+    // 1. Read authoritative seVenDB stores first (chat_sessions + memory_snapshots + capsules_meta)
+    try {
+      const [dbSessions, dbCaps, dbSnap] = await Promise.all([
+        getAllRecordsFromSeVenDB('chat_sessions'),
+        getAllRecordsFromSeVenDB('capsules_meta'),
+        getStoreRecordFromSeVenDB('memory_snapshots', 'latest_chat_state')
+      ]);
+      if ((dbSessions && dbSessions.length > 0) || (dbCaps && dbCaps.length > 0)) {
+        if (applyMergedMemorySnapshot({
+          updatedAt: dbSnap?.updatedAt || Date.now(),
+          activeSessionId: dbSnap?.activeSessionId || localStorage.getItem(STORAGE_KEYS.ACTIVE_SESSION) || '',
+          sessions: dbSessions,
+          capsulesIndex: dbCaps
+        }, true)) anyChanged = true;
+      }
+      if (dbSnap && applyMergedMemorySnapshot(dbSnap, true)) anyChanged = true;
+    } catch (_) {}
+
+    // 2. Bridge optional host/Gate (:7782 or relative /api/memory/state) for cross-browser parity
+    if (typeof fetch === 'function') {
+      const endpoints = getMemoryVaultEndpoints();
+      let remoteSynced = false;
+      for (const url of endpoints) {
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 1400) : null;
+        try {
+          const res = await fetch(url, { cache: 'no-store', signal: ctrl?.signal });
+          if (timer) clearTimeout(timer);
+          if (res.ok) {
+            const data = await res.json().catch(() => null);
+            if (data && data.ok) {
+              const changed = applyMergedMemorySnapshot(data, true);
+              if (changed) anyChanged = true;
+              remoteSynced = true;
+              if (_initialHydrationComplete && ((Array.isArray(data.sessions) ? data.sessions.length : 0) < sessions.length
+                || Number(data.updatedAt || 0) < _memoryUpdatedAt)) {
+                pushSharedMemoryToHost(false).catch(() => {});
+              }
+              break;
+            }
+          }
+        } catch (_) {
+          if (timer) clearTimeout(timer);
+        }
+      }
+      if (!remoteSynced && anyChanged) scrollMessagesToLastLetter();
+    }
+  } finally {
+    _memoryPullBusy = false;
+  }
+  return anyChanged;
+}
+
+if (_memorySyncChannel) {
+  _memorySyncChannel.onmessage = (ev) => {
+    const msg = ev?.data;
+    if (msg && msg.type === 'STATE_UPDATED' && msg.payload && msg.payload.sourceTabId !== MEMORY_SYNC_TAB_ID) {
+      applyMergedMemorySnapshot(msg.payload, true);
+    }
+  };
+}
 
 function showToast(msg) {
   const el = document.getElementById('toast-notify');
@@ -2944,44 +3306,56 @@ function getCurrentModeTag() {
   return 'INTERNAL';
 }
 
-function loadSessions() {
+async function loadSessions(deferSync = false) {
   const sessionMap = new Map();
+  const ingestSession = (s) => {
+    if (!s || typeof s !== 'object' || !s.id || !Array.isArray(s.messages)) return;
+    const prev = sessionMap.get(s.id);
+    if (!prev) { sessionMap.set(s.id, s); return; }
+    if (isRealConversationSession(s) && !isRealConversationSession(prev)) { sessionMap.set(s.id, s); return; }
+    if (isRealConversationSession(prev) && !isRealConversationSession(s)) return;
+    if (s.messages.length >= prev.messages.length && getSessionTimestamp(s) >= getSessionTimestamp(prev)) {
+      sessionMap.set(s.id, s);
+    }
+  };
+
+  // 1. Authoritative seVenDB stores first
+  let dbActiveId = '';
+  try {
+    const [dbSessions, dbSnap] = await Promise.all([
+      getAllRecordsFromSeVenDB('chat_sessions'),
+      getStoreRecordFromSeVenDB('memory_snapshots', 'latest_chat_state')
+    ]);
+    dbSessions.forEach(ingestSession);
+    if (dbSnap && Array.isArray(dbSnap.sessions)) dbSnap.sessions.forEach(ingestSession);
+    if (dbSnap && dbSnap.activeSessionId) dbActiveId = dbSnap.activeSessionId;
+  } catch (_) {}
+
+  // 2. Legacy / localStorage merge
   try {
     const legacyRaw = localStorage.getItem('sovereign_chat_sessions_v3.5');
     if (legacyRaw) {
       const parsed35 = JSON.parse(legacyRaw);
-      if (Array.isArray(parsed35)) {
-        parsed35
-          .filter(s => s && typeof s === 'object' && s.id && Array.isArray(s.messages))
-          .forEach(s => {
-            if (s.messages.some(m => m && m.sender === 'user') || s.messages.length > 1) {
-              sessionMap.set(s.id, s);
-            }
-          });
-      }
+      if (Array.isArray(parsed35)) parsed35.forEach(ingestSession);
     }
     const savedSessions = localStorage.getItem(STORAGE_KEYS.CHAT_SESSIONS);
     if (savedSessions) {
       const parsed = JSON.parse(savedSessions);
-      if (Array.isArray(parsed)) {
-        parsed
-          .filter(s => s && typeof s === 'object' && s.id && Array.isArray(s.messages))
-          .forEach(s => {
-            const isEmptyDefault = s.messages.length <= 1 && !s.messages.some(m => m && m.sender === 'user');
-            if (!isEmptyDefault || sessionMap.size === 0) {
-              sessionMap.set(s.id, s);
-            }
-          });
-      }
+      if (Array.isArray(parsed)) parsed.forEach(ingestSession);
     }
   } catch (e) {}
 
   sessions = Array.from(sessionMap.values());
+  if (sessions.some(isRealConversationSession)) {
+    sessions = sessions.filter(isRealConversationSession);
+  }
+  sessions.sort((a, b) => getSessionTimestamp(a) - getSessionTimestamp(b));
 
   if (!Array.isArray(sessions) || sessions.length === 0) {
     const activeP = PERSONAS_CONFIG[RUNTIME_STATE.currentPersonaId] || PERSONAS_CONFIG.Blank;
     sessions = [{
       id: 'session_' + Date.now(),
+      updatedAt: Date.now(),
       title: 'المحادثة الداخلية 1',
       messages: [{
         sender: 'ai',
@@ -2993,28 +3367,33 @@ function loadSessions() {
     }];
   }
 
-  let savedActiveId = null;
+  let savedActiveId = dbActiveId || null;
   try {
     savedActiveId = localStorage.getItem(STORAGE_KEYS.ACTIVE_SESSION)
+      || dbActiveId
       || localStorage.getItem('sovereign_active_session_id_v3.5');
   } catch (e) {}
   activeSessionId = (savedActiveId && sessions.some(s => s.id === savedActiveId))
     ? savedActiveId
-    : sessions[0].id;
+    : sessions[sessions.length - 1].id;
 
-  saveSessions();
+  saveSessions(deferSync || true);
   renderSessionsTabs();
   renderActiveMessages();
   updateCounterScreens();
 }
 
-function saveSessions() {
+function saveSessions(skipSync = false) {
   try {
     localStorage.setItem(STORAGE_KEYS.CHAT_SESSIONS, JSON.stringify(sessions));
     localStorage.setItem(STORAGE_KEYS.ACTIVE_SESSION, activeSessionId);
   } catch (e) {}
+  saveAllRecordsInSeVenDB('chat_sessions', sessions, true).catch(() => {});
   updateCounterScreens();
   updateTelemetrySha256Hook();
+  if (!skipSync && _initialHydrationComplete) {
+    scheduleSharedMemorySync();
+  }
 }
 
 function getActiveSession() {
@@ -3290,6 +3669,7 @@ async function copySerialAndShaHook() {
   showToast(`🔐 تم تحديث ونسخ السيريال: ${res.serialTag} · ${res.shaShort}`);
 }
 
+let _cloudGatewayReachable = null;
 function updateConnectionStateHook(forceOnline = null) {
   const hookEl = document.getElementById('header-serial-hook');
   const connTextEl = document.getElementById('header-conn-text');
@@ -3300,17 +3680,29 @@ function updateConnectionStateHook(forceOnline = null) {
   const netOnline = typeof navigator !== 'undefined' ? navigator.onLine !== false : true;
   const hat = RUNTIME_STATE.currentEngineHat;
 
-  const isConnected = forceOnline !== null
-    ? Boolean(forceOnline)
-    : (Boolean(discoveredBrain) || (hat === 'cloud' && isHttp && netOnline) || (isHttp && netOnline));
+  let isConnected = false;
+  let label = 'OFFLINE CORE';
 
-  if (isConnected) {
-    hookEl.setAttribute('data-conn', 'connected');
-    connTextEl.textContent = discoveredBrain ? `CONNECTED (${discoveredBrain.id.toUpperCase()})` : 'CONNECTED';
+  if (forceOnline !== null) {
+    isConnected = Boolean(forceOnline);
+    label = isConnected
+      ? (hat === 'local' ? `CONNECTED (${discoveredBrain ? discoveredBrain.id.toUpperCase() : 'LOCAL'})` : (hat === 'cloud' ? 'CONNECTED (CLOUD)' : 'CONNECTED'))
+      : (hat === 'local' ? 'LOCAL OFFLINE' : (hat === 'cloud' ? 'CLOUD OFFLINE' : 'OFFLINE CORE'));
+  } else if (hat === 'local') {
+    isConnected = Boolean(discoveredBrain);
+    label = discoveredBrain ? `CONNECTED (${discoveredBrain.id.toUpperCase()})` : 'LOCAL OFFLINE';
+  } else if (hat === 'cloud') {
+    isConnected = Boolean(_cloudGatewayReachable === true || (isHttp && netOnline));
+    label = isConnected ? 'CONNECTED (CLOUD)' : 'CLOUD OFFLINE';
   } else {
-    hookEl.setAttribute('data-conn', 'offline');
-    connTextEl.textContent = 'OFFLINE CORE';
+    isConnected = Boolean(discoveredBrain || _cloudGatewayReachable === true || (isHttp && netOnline));
+    label = discoveredBrain
+      ? `CONNECTED (${discoveredBrain.id.toUpperCase()})`
+      : (isConnected ? 'CONNECTED' : 'OFFLINE CORE');
   }
+
+  hookEl.setAttribute('data-conn', isConnected ? 'connected' : 'offline');
+  connTextEl.textContent = label;
 }
 
 async function toggleSovereignFullscreen() {
@@ -3354,12 +3746,16 @@ function setSpotlightLayer(targetPane) {
   });
 }
 
-let _bookSheenBound = false;
+let _bookSheenGlobalBound = false;
+const _boundBookLayers = typeof WeakSet !== 'undefined' ? new WeakSet() : null;
+const _boundFocusPanes = typeof WeakSet !== 'undefined' ? new WeakSet() : null;
+
 function bindBookSheenHandlers() {
-  if (_bookSheenBound || typeof document === 'undefined') return;
-  _bookSheenBound = true;
+  if (typeof document === 'undefined') return;
   const layers = document.querySelectorAll('.book-layer');
   layers.forEach((layer) => {
+    if (_boundBookLayers && _boundBookLayers.has(layer)) return;
+    _boundBookLayers?.add(layer);
     layer.addEventListener('mousemove', (e) => {
       const rect = layer.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
@@ -3367,42 +3763,23 @@ function bindBookSheenHandlers() {
       const yPct = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
       layer.style.setProperty('--mx', `${xPct.toFixed(1)}%`);
       layer.style.setProperty('--my', `${yPct.toFixed(1)}%`);
-      layer.classList.add('alive-distant');
     });
     layer.addEventListener('mouseleave', () => {
-      layer.classList.remove('alive-distant');
-      layer.classList.remove('book-sheen-leave');
-      void layer.offsetWidth;
       layer.classList.add('book-sheen-leave');
       clearTimeout(layer._sheenLeaveTimer);
       layer._sheenLeaveTimer = setTimeout(() => {
         layer.classList.remove('book-sheen-leave');
-      }, 650);
+      }, 450);
     });
   });
 
-  // Distant alive signal on scroll visibility without activating focus
-  if (typeof IntersectionObserver !== 'undefined') {
-    const obs = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting && !entry.target.classList.contains('active-focus')) {
-          entry.target.classList.add('alive-distant');
-          clearTimeout(entry.target._alivePulseTimer);
-          entry.target._alivePulseTimer = setTimeout(() => {
-            entry.target.classList.remove('alive-distant');
-          }, 1200);
-        }
-      });
-    }, { threshold: 0.35 });
-    document.querySelectorAll('.workspace-pane').forEach(p => obs.observe(p));
-  }
-
-  // Laser-beam rim + Double-Click / 2-Finger Smart Depth Spotlight + 3/4/5-Finger Gestures
   const panes = document.querySelectorAll('.workspace-pane');
   const setFocusedPane = (targetPane) => {
     panes.forEach(p => p.classList.toggle('active-focus', p === targetPane));
   };
   panes.forEach((pane) => {
+    if (_boundFocusPanes && _boundFocusPanes.has(pane)) return;
+    _boundFocusPanes?.add(pane);
     pane.addEventListener('pointerdown', () => setFocusedPane(pane));
     pane.addEventListener('focusin', () => setFocusedPane(pane));
     pane.addEventListener('dblclick', (e) => {
@@ -3410,6 +3787,9 @@ function bindBookSheenHandlers() {
       setSpotlightLayer(pane);
     });
   });
+
+  if (_bookSheenGlobalBound) return;
+  _bookSheenGlobalBound = true;
 
   // Multi-finger touch exploration (2=Spotlight, 3=Cycle View, 4/5=Fullscreen/Reset)
   let _touchStartCount = 0;
@@ -3480,6 +3860,7 @@ function renderSessionsTabs() {
 }
 
 function renderActiveMessages() {
+  if (!DOM.messagesEl) return;
   DOM.messagesEl.innerHTML = '';
   const current = getActiveSession();
   if (current && current.messages) {
@@ -3487,6 +3868,7 @@ function renderActiveMessages() {
       appendMessageUI(msg.sender, msg.text, msg.fileName, msg.time, msg.personaName, msg.modeLabel);
     });
   }
+  scrollMessagesToLastLetter();
 }
 
 function switchSession(sessionId) {
@@ -3502,6 +3884,7 @@ function createNewSession() {
   const activeP = PERSONAS_CONFIG[RUNTIME_STATE.currentPersonaId] || PERSONAS_CONFIG.Blank;
   const newSess = {
     id: 'session_' + Date.now(),
+    updatedAt: Date.now(),
     title: `محادثة ${newNum}`,
     messages: [{
       sender: 'ai',
@@ -3596,25 +3979,28 @@ function setEngineHat(hatMode) {
   const gw = SEVEN_HOOKS.getGateway();
 
   if (validMode === 'capsules') {
-    if (cntModeEl) { cntModeEl.textContent = 'الكبسولات'; cntModeEl.style.color = 'var(--gold2)'; }
-    if (badgeEl) badgeEl.textContent = '📚 الكبسولات (صارم 100%)';
+    if (cntModeEl) { cntModeEl.textContent = 'بوابة الكبسولات'; cntModeEl.style.color = 'var(--gold2)'; }
+    if (badgeEl) badgeEl.textContent = '📦 بوابة الكبسولات (seVenDB فقط)';
   } else if (validMode === 'cloud') {
-    const provLabel = gw.provider === 'auto' ? '.env Auto' : gw.provider;
-    if (cntModeEl) { cntModeEl.textContent = `السحابي (${provLabel})`; cntModeEl.style.color = 'var(--cyan)'; }
-    if (badgeEl) badgeEl.textContent = `☁️ السحابي (${provLabel}) + ارتداد داخلي`;
+    const provLabel = gw.provider === 'auto' ? 'Cloud AI' : gw.provider;
+    if (cntModeEl) { cntModeEl.textContent = `ذكاء (${provLabel})`; cntModeEl.style.color = 'var(--cyan)'; }
+    if (badgeEl) badgeEl.textContent = `☁️ ذكاء اصطناعي سحابي (${provLabel})`;
+    if (typeof SEVEN_HOOKS.probeCloudStatus === 'function') {
+      SEVEN_HOOKS.probeCloudStatus();
+    }
   } else if (validMode === 'local') {
-    if (cntModeEl) { cntModeEl.textContent = 'المحلي'; cntModeEl.style.color = 'var(--gold)'; }
-    if (badgeEl) badgeEl.textContent = '🛡️ المحلي (SSE Stream) + ارتداد داخلي';
+    if (cntModeEl) { cntModeEl.textContent = 'ذكاء محلي'; cntModeEl.style.color = 'var(--gold)'; }
+    if (badgeEl) badgeEl.textContent = '🛡️ ذكاء محلي (:7777 / SSE)';
     if (typeof SEVEN_HOOKS.discoverServices === 'function') {
       SEVEN_HOOKS.discoverServices();
     }
   } else {
-    if (cntModeEl) { cntModeEl.textContent = 'المعرفة الشاملة'; cntModeEl.style.color = 'var(--ok)'; }
-    if (badgeEl) badgeEl.textContent = '🧠 المعرفة الشاملة: 100% أوفلاين';
+    if (cntModeEl) { cntModeEl.textContent = 'هجين (كبسولات+AI)'; cntModeEl.style.color = 'var(--ok)'; }
+    if (badgeEl) badgeEl.textContent = '⚡ هجين: كبسولات seVenDB + AI متاح';
   }
   updateConnectionStateHook();
   updateTelemetrySha256Hook();
-  SEVEN_HOOKS.logEvent(`تبديل نطاق المعالجة إلى: ${validMode}`);
+  SEVEN_HOOKS.logEvent(`تبديل المسار إلى: ${validMode}`);
 }
 
 function appendMessageElement(sender, text, fileName = null, timeStr = null, storedPersona = null, storedMode = null) {
@@ -3670,13 +4056,15 @@ function saveMessageToActiveSession(sender, text, fileName = null, overrideMode 
   const personaName = sender === 'user' ? 'أنت' : activeP.name;
   const modeLabel = overrideMode || getCurrentModeTag();
   const current = getActiveSession();
-  current.messages.push({ sender, text, fileName, time, personaName, modeLabel });
+  current.updatedAt = Date.now();
+  current.messages.push({ sender, text, fileName, time, personaName, modeLabel, timestamp: current.updatedAt });
   if (sender === 'user' && text && (current.title.startsWith('المحادثة') || current.title.startsWith('محادثة'))) {
     current.title = text.slice(0, 22) + (text.length > 22 ? '...' : '');
     renderSessionsTabs();
   }
   saveSessions();
   appendMessageUI(sender, text, fileName, time, personaName, modeLabel);
+  scrollMessagesToLastLetter();
 }
 
 /* --- File, Folder & Drag-and-Drop Handlers --- */
@@ -4223,11 +4611,30 @@ async function routeInternalKnowledge(promptText, fileContentSnippet, attachedNa
     );
   }
 
-  return `${activeP.missingReply}\n\nالمواضيع المتوفرة في المعرفة الداخلية:\n` +
+  return `${activeP.missingReply}\n\nالمواضيع المخزنة في seVenDB (${localKnowledgeIndex.length} كبسولة) والعقد المبرمجة:\n` +
     INTERNAL_KNOWLEDGE_NODES.map(n => `• ${n.title}`).join('\n');
 }
 
+async function getSmartCapsuleContextForPrompt(promptText) {
+  const queryNorm = normalizeText(promptText);
+  const tokens = tokenizeQuery(queryNorm);
+  const matchedCapsule = await searchSavedCapsules(queryNorm, tokens);
+  const nodeMatches = searchProgrammedKnowledgeNodes(queryNorm, tokens);
+  const strongCap = matchedCapsule && matchedCapsule.score >= 10;
+  const strongNode = nodeMatches.length > 0 && nodeMatches[0].score >= 12;
+  const snippets = [];
+  if (matchedCapsule) snippets.push(`[كبسولة seVenDB: ${matchedCapsule.index.name}]\n${matchedCapsule.text.slice(0, 1600)}`);
+  if (nodeMatches.length > 0) snippets.push(`[معرفة داخلية: ${nodeMatches[0].node.title}]\n${nodeMatches[0].node.content}`);
+  return {
+    strongMatch: Boolean(strongCap || strongNode),
+    matchedCapsule,
+    nodeMatches,
+    contextText: snippets.join('\n\n')
+  };
+}
+
 let activeStreamController = null;
+let userAbortedGeneration = false;
 
 function setGeneratingState(isGenerating) {
   const sendBtn = document.getElementById('send-btn');
@@ -4242,6 +4649,7 @@ function setGeneratingState(isGenerating) {
 }
 
 function stopGeneration() {
+  userAbortedGeneration = true;
   if (activeStreamController) {
     try { activeStreamController.abort(); } catch (_) {}
     activeStreamController = null;
@@ -4439,11 +4847,42 @@ async function discoverModel(showMessage = false) {
 /* ============================================================================
    SERVICE 06 : HYBRID CLOUD (.ENV / /API/CHAT) & LOCAL SSE ADAPTER (SECTOR 09C)
    ============================================================================ */
-// Hybrid Cloud (.env / Vercel /api/chat) & Local Node SSE Adapter with Safe Offline Fallback
-async function callHybridGateway(promptText, fileContentSnippet, onStreamDelta = null) {
+function buildAlternatingMessages(rawList, currentUserContent, systemPromptStr = '') {
+  const normalized = [];
+  for (const m of (rawList || [])) {
+    const rawText = String(m?.text ?? m?.content ?? '').trim();
+    if (!m || !rawText) continue;
+    const role = m.sender === 'user' || m.role === 'user' ? 'user' : 'assistant';
+    if (normalized.length === 0 && role !== 'user') continue;
+    if (normalized.length > 0 && normalized[normalized.length - 1].role === role) {
+      normalized[normalized.length - 1].content += '\n\n' + rawText.slice(0, 1800);
+    } else {
+      normalized.push({ role, content: rawText.slice(0, 1800) });
+    }
+  }
+  if (normalized.length > 0 && normalized[normalized.length - 1].role === 'user') {
+    normalized[normalized.length - 1].content = currentUserContent;
+  } else {
+    normalized.push({ role: 'user', content: currentUserContent });
+  }
+  return systemPromptStr
+    ? [{ role: 'system', content: systemPromptStr }, ...normalized]
+    : normalized;
+}
+
+function normalizeLocalChatEndpoint(rawEp) {
+  const ep = String(rawEp || '').trim().replace(/\/$/, '');
+  if (!ep) return '';
+  if (ep.endsWith('/chat/completions') || ep.endsWith('/api/chat')) return ep;
+  if (ep.endsWith('/v1')) return `${ep}/chat/completions`;
+  if (ep.includes(':11434')) return `${ep}/api/chat`;
+  return `${ep}/v1/chat/completions`;
+}
+
+// Hybrid Cloud (.env / /api/chat / :7782) & Local Node SSE Adapter with Multi-Endpoint Auto-Discovery
+async function callHybridGateway(promptText, fileContentSnippet, onStreamDelta = null, explicitTargetHat = null) {
   const gw = SEVEN_HOOKS.getGateway();
-  const hat = RUNTIME_STATE.currentEngineHat;
-  const activeP = PERSONAS_CONFIG[RUNTIME_STATE.currentPersonaId] || PERSONAS_CONFIG.Blank;
+  const hat = explicitTargetHat || RUNTIME_STATE.currentEngineHat;
   const customSysPrompt = (SEVEN_HOOKS.getPrompt() || '').trim();
   const isBlankPersona = !customSysPrompt;
   const rememberCtx = document.getElementById('remember-ctx')?.checked !== false;
@@ -4451,16 +4890,15 @@ async function callHybridGateway(promptText, fileContentSnippet, onStreamDelta =
   const temperature = parseFloat(document.getElementById('temperature')?.value || gw.temperature || '0.7') || 0.7;
 
   const currentSess = getActiveSession();
-  const historyMsgs = rememberCtx && currentSess && Array.isArray(currentSess.messages)
-    ? currentSess.messages.slice(-10).map(m => ({
-        role: m.sender === 'user' ? 'user' : 'assistant',
-        content: String(m.text || '').slice(0, 1800)
-      }))
+  const rawPrior = rememberCtx && currentSess && Array.isArray(currentSess.messages)
+    ? currentSess.messages.slice(-11, -1)
     : [];
 
   const fullUserContent = fileContentSnippet
-    ? `${promptText}\n\n[مقتطف الملف المرفق]:\n${fileContentSnippet.slice(0, 4000)}`
+    ? `${promptText}\n\n[مقتطف السياق / الكبسولة]:\n${fileContentSnippet.slice(0, 4000)}`
     : promptText;
+
+  const preparedMessages = buildAlternatingMessages(rawPrior, fullUserContent, customSysPrompt);
 
   const extractReply = (d) => d && (
     d.reply
@@ -4469,128 +4907,192 @@ async function callHybridGateway(promptText, fileContentSnippet, onStreamDelta =
     || d.message?.content
   );
 
-  // A. Cloud (.env /api/chat — reads root .env / Vercel env server-side)
+  // A. Cloud (/api/chat — works on current HTTP host OR Python Gate :7782)
   if (hat === 'cloud') {
-    if (window.location.protocol === 'file:') {
-      throw new Error('وضع file:// لا يملك خادم /api/chat؛ ارتداد للمعرفة الشاملة');
-    }
     const provider = ['llamacpp', 'ollama', 'lmstudio'].includes(gw.provider) ? 'auto' : (gw.provider || 'auto');
-    const controller = activeStreamController || (typeof AbortController !== 'undefined' ? new AbortController() : null);
-    const timer = controller ? setTimeout(() => controller.abort(), 24000) : null;
-    try {
-      const fetchOpts = {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          mode: 'online',
-          provider,
-          model: gw.model || 'auto',
-          max_tokens: maxTokens,
-          temperature,
-          blankPersona: isBlankPersona,
-          blankPersona: isBlankPersona,
-          systemPrompt: customSysPrompt,
-          message: fullUserContent,
-          messages: customSysPrompt
-            ? [{ role: 'system', content: customSysPrompt }, ...historyMsgs, { role: 'user', content: fullUserContent }]
-            : [...historyMsgs, { role: 'user', content: fullUserContent }]
-        })
-      };
-      if (controller) fetchOpts.signal = controller.signal;
-      const res = await fetch('/api/chat', fetchOpts);
-      const raw = await res.text();
-      let data = null;
-      try { data = JSON.parse(raw); } catch (_) {}
-      const text = extractReply(data);
-      if (res.ok && text && !String(data?.mode || '').includes('offline')) {
-        const usedTag = `CLOUD:${data?.provider || provider}`;
-        SEVEN_HOOKS.logEvent(`رد سحابي ناجح عبر ${usedTag}`);
-        return { reply: String(text).trim(), tag: usedTag };
+    const isFileProto = typeof window !== 'undefined' && window.location?.protocol === 'file:';
+    const cloudCandidates = isFileProto
+      ? ['http://127.0.0.1:7782/api/chat']
+      : ['/api/chat', 'http://127.0.0.1:7782/api/chat'];
+
+    let lastCloudErr = '';
+    for (const cloudUrl of cloudCandidates) {
+      if (userAbortedGeneration) {
+        const abortErr = new Error('User aborted');
+        abortErr.name = 'AbortError';
+        throw abortErr;
       }
-      throw new Error(data?.error?.message || data?.error || `HTTP ${res.status}`);
-    } finally {
-      if (timer) clearTimeout(timer);
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 32000) : null;
+      try {
+        const onUserAbort = () => { try { ctrl?.abort(); } catch (_) {} };
+        if (activeStreamController?.signal) {
+          activeStreamController.signal.addEventListener('abort', onUserAbort, { once: true });
+        }
+        const fetchOpts = {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mode: 'online',
+            target: 'cloud',
+            provider,
+            model: gw.model || 'auto',
+            max_tokens: maxTokens,
+            temperature,
+            blankPersona: isBlankPersona,
+            systemPrompt: customSysPrompt,
+            message: fullUserContent,
+            messages: preparedMessages
+          })
+        };
+        if (ctrl) fetchOpts.signal = ctrl.signal;
+        const res = await fetch(cloudUrl, fetchOpts);
+        const raw = await res.text();
+        let data = null;
+        try { data = JSON.parse(raw); } catch (_) {}
+        const text = extractReply(data);
+        if (res.ok && text && !String(data?.mode || '').includes('offline')) {
+          _cloudGatewayReachable = true;
+          updateConnectionStateHook(true);
+          const usedTag = `CLOUD:${data?.provider || provider}${data?.model ? ':' + data.model : ''}`;
+          SEVEN_HOOKS.logEvent(`رد سحابي ناجح عبر ${usedTag} (${cloudUrl})`, 'P1');
+          return { reply: String(text).trim(), tag: usedTag };
+        }
+        lastCloudErr = data?.error?.message || data?.error || `HTTP ${res.status} (${cloudUrl})`;
+      } catch (err) {
+        if (userAbortedGeneration) throw err;
+        lastCloudErr = `${cloudUrl}: ${err?.name === 'AbortError' ? 'انتهت مهلة الانتظار (32s)' : (err?.message || String(err))}`;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
     }
+    _cloudGatewayReachable = false;
+    updateConnectionStateHook(false);
+    throw new Error(lastCloudErr || 'تعذر الاتصال بخادم الذكاء الاصطناعي السحابي');
   }
 
-  // B. Local Node (Direct Browser 127.0.0.1:7777 / 11434 / 1234 with SSE Streaming or Server Proxy)
+  // B. Local Node (Direct Browser 127.0.0.1:7777 / 11434 / 1234 with SSE Streaming & :7782 Proxy Fallback)
   if (hat === 'local') {
-    const discovered = SEVEN_HOOKS.getDiscoveredBrain();
-    const endpoint = gw.endpoint
-      || (gw.provider === 'ollama' ? 'http://127.0.0.1:11434/api/chat'
-      : gw.provider === 'lmstudio' ? 'http://127.0.0.1:1234/v1/chat/completions'
-      : discovered ? `${discovered.url}${discovered.chat}` : 'http://127.0.0.1:7777/v1/chat/completions');
-
-    const isOllama = gw.provider === 'ollama' || endpoint.includes(':11434');
-    const useStream = !isOllama;
-    const payload = isOllama
-      ? {
-          model: (gw.model && gw.model !== 'auto') ? gw.model : 'qwen2.5:7b',
-          messages: customSysPrompt
-            ? [{ role: 'system', content: customSysPrompt }, ...historyMsgs, { role: 'user', content: fullUserContent }]
-            : [...historyMsgs, { role: 'user', content: fullUserContent }],
-          options: { num_predict: maxTokens, temperature },
-          stream: false
-        }
-      : {
-          ...(gw.model && gw.model !== 'auto' ? { model: gw.model } : {}),
-          messages: customSysPrompt
-            ? [{ role: 'system', content: customSysPrompt }, ...historyMsgs, { role: 'user', content: fullUserContent }]
-            : [...historyMsgs, { role: 'user', content: fullUserContent }],
-          max_tokens: maxTokens,
-          temperature,
-          stream: useStream
-        };
-
-    const controller = activeStreamController || (typeof AbortController !== 'undefined' ? new AbortController() : null);
-    const timer = controller ? setTimeout(() => controller.abort(), 30000) : null;
-    try {
-      const fetchOpts = {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      };
-      if (controller) fetchOpts.signal = controller.signal;
-      const res = await fetch(endpoint, fetchOpts);
-      if (res.ok) {
-        const streamedText = await readOpenAIStream(res, onStreamDelta);
-        if (streamedText && streamedText.trim()) {
-          SEVEN_HOOKS.logEvent(`رد محلي ناجح عبر ${endpoint}`);
-          return { reply: streamedText.trim(), tag: 'LOCAL SSE' };
-        }
-      }
-    } catch (err) {
-      if (err && err.name === 'AbortError') throw err;
-    } finally {
-      if (timer) clearTimeout(timer);
+    let discovered = SEVEN_HOOKS.getDiscoveredBrain();
+    if (!discovered && typeof SEVEN_HOOKS.discoverServices === 'function') {
+      try {
+        await SEVEN_HOOKS.discoverServices();
+        discovered = SEVEN_HOOKS.getDiscoveredBrain();
+      } catch (_) {}
     }
 
-    // Secondary attempt via /api/chat local proxy if hosted
-    if (window.location.protocol !== 'file:') {
-      const res2 = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          mode: 'local',
-          provider: 'local',
-          localEndpoint: endpoint,
-          localModel: gw.model && gw.model !== 'auto' ? gw.model : undefined,
-          max_tokens: maxTokens,
-          temperature,
-          systemPrompt: customSysPrompt,
-          message: fullUserContent,
-          messages: [...historyMsgs, { role: 'user', content: fullUserContent }]
-        }),
-        signal: activeStreamController?.signal
-      });
-      const d2 = await res2.json().catch(() => null);
-      const text2 = extractReply(d2);
-      if (res2.ok && text2) {
-        SEVEN_HOOKS.logEvent('رد محلي ناجح عبر /api/chat proxy');
-        return { reply: String(text2).trim(), tag: 'LOCAL PROXY' };
+    const explicitNorm = normalizeLocalChatEndpoint(gw.endpoint);
+    const providerDefault = gw.provider === 'ollama'
+      ? 'http://127.0.0.1:11434/api/chat'
+      : (gw.provider === 'lmstudio'
+        ? 'http://127.0.0.1:1234/v1/chat/completions'
+        : (gw.provider === 'llamacpp' ? 'http://127.0.0.1:7777/v1/chat/completions' : ''));
+
+    const candidateEndpoints = Array.from(new Set([
+      explicitNorm,
+      providerDefault,
+      discovered ? `${discovered.url}${discovered.chat}` : '',
+      'http://127.0.0.1:7777/v1/chat/completions',
+      'http://127.0.0.1:11434/api/chat',
+      'http://127.0.0.1:1234/v1/chat/completions'
+    ].filter(Boolean)));
+
+    let lastLocalErr = '';
+    for (const endpoint of candidateEndpoints) {
+      if (userAbortedGeneration) {
+        const abortErr = new Error('User aborted');
+        abortErr.name = 'AbortError';
+        throw abortErr;
+      }
+      const isOllama = endpoint.includes(':11434') || endpoint.endsWith('/api/chat');
+      const streamModes = isOllama ? [false] : [true, false];
+
+      for (const useStream of streamModes) {
+        const payload = isOllama
+          ? {
+              model: (gw.model && gw.model !== 'auto') ? gw.model : 'qwen2.5:7b',
+              messages: preparedMessages,
+              options: { num_predict: maxTokens, temperature },
+              stream: false
+            }
+          : {
+              ...(gw.model && gw.model !== 'auto' ? { model: gw.model } : {}),
+              messages: preparedMessages,
+              max_tokens: maxTokens,
+              temperature,
+              stream: useStream
+            };
+
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 30000) : null;
+        try {
+          if (activeStreamController?.signal) {
+            activeStreamController.signal.addEventListener('abort', () => { try { ctrl?.abort(); } catch (_) {} }, { once: true });
+          }
+          const fetchOpts = {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          };
+          if (ctrl) fetchOpts.signal = ctrl.signal;
+          const res = await fetch(endpoint, fetchOpts);
+          if (res.ok) {
+            const streamedText = await readOpenAIStream(res, useStream ? onStreamDelta : null);
+            if (streamedText && streamedText.trim()) {
+              updateConnectionStateHook(true);
+              SEVEN_HOOKS.logEvent(`رد محلي ناجح عبر ${endpoint}`, 'P1');
+              return { reply: streamedText.trim(), tag: isOllama ? 'LOCAL OLLAMA' : (useStream ? 'LOCAL SSE' : 'LOCAL HTTP') };
+            }
+          } else {
+            const errBody = await res.text().catch(() => '');
+            lastLocalErr = `HTTP ${res.status} (${endpoint}): ${errBody.slice(0, 120)}`;
+          }
+        } catch (err) {
+          if (userAbortedGeneration) throw err;
+          lastLocalErr = `${endpoint}: ${err?.name === 'AbortError' ? 'Timeout (30s)' : (err?.message || String(err))}`;
+          break;
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
       }
     }
-    throw new Error('العقدة المحلية غير متصلة الآن');
+
+    const proxyCandidates = window.location.protocol === 'file:'
+      ? ['http://127.0.0.1:7782/api/chat']
+      : ['/api/chat', 'http://127.0.0.1:7782/api/chat'];
+
+    for (const proxyUrl of proxyCandidates) {
+      try {
+        const res2 = await fetch(proxyUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mode: 'local',
+            target: 'local',
+            provider: 'local',
+            blankPersona: isBlankPersona,
+            localEndpoint: candidateEndpoints[0],
+            localModel: gw.model && gw.model !== 'auto' ? gw.model : undefined,
+            max_tokens: maxTokens,
+            temperature,
+            systemPrompt: customSysPrompt,
+            message: fullUserContent,
+            messages: preparedMessages
+          }),
+          signal: activeStreamController?.signal
+        });
+        const d2 = await res2.json().catch(() => null);
+        const text2 = extractReply(d2);
+        if (res2.ok && text2) {
+          updateConnectionStateHook(true);
+          SEVEN_HOOKS.logEvent(`رد محلي ناجح عبر ${proxyUrl}`, 'P1');
+          return { reply: String(text2).trim(), tag: 'LOCAL PROXY' };
+        }
+        if (d2?.error) lastLocalErr = d2.error;
+      } catch (_) {}
+    }
+    updateConnectionStateHook(false);
+    throw new Error(lastLocalErr || 'العقدة المحلية غير متصلة الآن (:7777 / :11434 / :1234)');
   }
 
   return null;
@@ -4602,6 +5104,7 @@ async function sendMessage() {
 
   const sendBtn = document.getElementById('send-btn');
   if (sendBtn && sendBtn.disabled) return;
+  userAbortedGeneration = false;
   activeStreamController = typeof AbortController !== 'undefined' ? new AbortController() : null;
   setGeneratingState(true);
   SEVEN_HOOKS.onSend.forEach(fn => { try { fn(); } catch (_) {} });
@@ -4642,12 +5145,18 @@ async function sendMessage() {
     if (window.speechSynthesis) window.speechSynthesis.cancel();
 
     const { promptForModel, weather } = await attachLiveContext(promptText);
+    const hat = RUNTIME_STATE.currentEngineHat;
     let aiReply = '';
     let replyModeTag = null;
 
-    if (RUNTIME_STATE.currentEngineHat === 'cloud' || RUNTIME_STATE.currentEngineHat === 'local') {
+    if (hat === 'capsules') {
+      // Dedicated Capsule Gate Only (no external AI)
+      aiReply = await routeInternalKnowledge(promptText, fileContentSnippet, attachedName);
+      replyModeTag = 'CAPSULE GATE';
+    } else if (hat === 'cloud' || hat === 'local') {
+      // Direct External / Local AI Chat (no fake "not in database" error)
       try {
-        if (RUNTIME_STATE.currentEngineHat === 'local') {
+        if (hat === 'local') {
           streamBubbleEl = appendMessageElement('ai', '…', null, null, null, 'LOCAL STREAM');
         }
         const hybridResult = await callHybridGateway(promptForModel, fileContentSnippet, (partialText) => {
@@ -4656,30 +5165,66 @@ async function sendMessage() {
             if (bodyDiv) bodyDiv.textContent = partialText;
             DOM.messagesEl.scrollTop = DOM.messagesEl.scrollHeight;
           }
-        });
+        }, hat);
         if (hybridResult && hybridResult.reply) {
           aiReply = hybridResult.reply;
           replyModeTag = hybridResult.tag;
         }
       } catch (hybridErr) {
         if (streamBubbleEl) { streamBubbleEl.remove(); streamBubbleEl = null; }
-        if (hybridErr && hybridErr.name === 'AbortError') {
+        if (userAbortedGeneration) {
           saveMessageToActiveSession('ai', '⏹️ تم إيقاف التوليد بناءً على طلبك.', null, 'STOPPED');
           return;
         }
-        SEVEN_HOOKS.logEvent(`ارتداد أوفلاين تلقائي (${hybridErr.message})`);
-        const internalReply = await routeInternalKnowledge(promptText, fileContentSnippet, attachedName);
-        aiReply = `${internalReply}\n\n_(🛡️ ملاحظة المسار: تعذر الاتصال بـ ${RUNTIME_STATE.currentEngineHat === 'cloud' ? 'السحابة (/api/chat)' : 'العقدة المحلية'}؛ تم الرد فوراً من المعرفة الشاملة أوفلاين)_`;
-        replyModeTag = 'INTERNAL FALLBACK';
+        SEVEN_HOOKS.logEvent(`تعذر مسار AI المباشر (${hybridErr.message})`, 'P1');
+        aiReply = `⚠️ تعذر الوصول إلى الذكاء الاصطناعي (${hat === 'cloud' ? 'السحابي' : 'المحلي :7777'}) الآن:\n${hybridErr.message}\n\n💡 يمكنك التبديل إلى «📦 بوابة الكبسولات» للبحث في ذاكرة seVenDB، أو تشغيل النموذج المحلي (:7777) / جسر البايثون (:7782).`;
+        replyModeTag = 'AI UNREACHABLE';
       }
-    }
+    } else {
+      // Smart Hybrid Mode: checks attached files / strong seVenDB capsule hit first,
+      // otherwise seamlessly forwards to Local Brain (if live) or Cloud AI (with capsule context attached)!
+      const capCheck = (!attachedName) ? await getSmartCapsuleContextForPrompt(promptText) : { strongMatch: false, contextText: '' };
+      const wantsLocalAnalysis = Boolean(attachedName) || /(مسار الحوار|لخص الكبسولة|حلل الجلسة|تفكيك هيكلي)/.test(normalizeText(promptText));
 
-    if (!aiReply) {
-      if (weather) {
-        aiReply = `🌦️ **حالة الطقس المباشرة (${weather.placeName})**:\n• الحرارة: ${weather.temp}°C (المحسوسة ${weather.feelsLike}°C)\n• الحالة: ${weather.condition}\n• الرطوبة: ${weather.humidity}% | الرياح: ${weather.wind} km/h`;
-        replyModeTag = 'OPEN-METEO LIVE';
-      } else {
+      if (wantsLocalAnalysis || capCheck.strongMatch) {
         aiReply = await routeInternalKnowledge(promptText, fileContentSnippet, attachedName);
+        replyModeTag = 'seVenDB CAPSULE';
+      } else {
+        const discoveredLocalBrain = SEVEN_HOOKS.getDiscoveredBrain();
+        const tryOrder = discoveredLocalBrain ? ['local', 'cloud'] : ['cloud', 'local'];
+        const augmentedContext = [fileContentSnippet, capCheck.contextText].filter(Boolean).join('\n\n');
+        let routed = false;
+
+        for (const targetHat of tryOrder) {
+          if (userAbortedGeneration) break;
+          if (targetHat === 'local' && !discoveredLocalBrain && window.location.protocol !== 'file:') continue;
+          try {
+            const hybridResult = await callHybridGateway(promptForModel, augmentedContext, null, targetHat);
+            if (hybridResult && hybridResult.reply) {
+              aiReply = hybridResult.reply;
+              replyModeTag = hybridResult.tag;
+              routed = true;
+              break;
+            }
+          } catch (_) {}
+        }
+
+        if (!routed) {
+          if (userAbortedGeneration) {
+            saveMessageToActiveSession('ai', '⏹️ تم إيقاف التوليد بناءً على طلبك.', null, 'STOPPED');
+            return;
+          }
+          if (weather) {
+            aiReply = `🌦️ **حالة الطقس المباشرة (${weather.placeName})**:\n• الحرارة: ${weather.temp}°C (المحسوسة ${weather.feelsLike}°C)\n• الحالة: ${weather.condition}\n• الرطوبة: ${weather.humidity}% | الرياح: ${weather.wind} km/h`;
+            replyModeTag = 'OPEN-METEO LIVE';
+          } else if (capCheck.contextText) {
+            aiReply = capCheck.contextText;
+            replyModeTag = 'seVenDB OFFLINE';
+          } else {
+            aiReply = await routeInternalKnowledge(promptText, fileContentSnippet, attachedName);
+            replyModeTag = 'seVenDB OFFLINE';
+          }
+        }
       }
     }
 
@@ -4691,7 +5236,7 @@ async function sendMessage() {
     RUNTIME_STATE.tokenUsageTotal += Math.ceil((aiReply?.length || 0) / 4);
     updateTokenCounterUI();
     saveMessageToActiveSession('ai', aiReply, null, replyModeTag);
-    if (weather) appendWeatherCardUI(weather);
+    if (weather && replyModeTag !== 'OPEN-METEO LIVE') appendWeatherCardUI(weather);
     SEVEN_HOOKS.onReply.forEach(fn => { try { fn(aiReply); } catch (_) {} });
     if (RUNTIME_STATE.autoVoiceEnabled) {
       speakResponse(aiReply);
@@ -5775,7 +6320,7 @@ function resolvePortalUrl(portal) {
     return `${OUTBOX1_DISCOVERED_BASE.replace(/\/$/, '')}/${fname}`;
   }
   if (window.location.protocol === 'file:') {
-    return `../seVen_Root_knowledge_Gates/pages/${fname}`;
+    return `./pages/${fname}`;
   }
   return portal.path || `/pages/${fname}`;
 }
@@ -5788,8 +6333,8 @@ async function initPortalsHub(forceRefresh = false) {
 
   let fetchedPages = null;
   const pageManifestCandidates = window.location.protocol === 'file:'
-    ? ['./pages.json', '../seVen_Root_knowledge_Gates/pages.json', 'http://127.0.0.1:7782/pages.json']
-    : ['/pages.json', './pages.json', '../seVen_Root_knowledge_Gates/pages.json', 'http://127.0.0.1:7782/pages.json'];
+    ? ['http://127.0.0.1:7782/pages.json']
+    : ['/pages.json', 'http://127.0.0.1:7782/pages.json'];
   {
     for (const candidate of pageManifestCandidates) {
       try {
@@ -5877,7 +6422,6 @@ function renderPortalsGrid(list) {
       </div>`;
   }).join('');
 
-  _bookSheenBound = false;
   bindBookSheenHandlers();
 }
 
@@ -5940,11 +6484,12 @@ function closePortalStage() {
   try { customMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_PROMPTS) || '{}') || {}; } catch (_) {}
 
   const getDefaultForActive = () => {
+    if (RUNTIME_STATE.currentPersonaId === 'Blank') return '';
     const p = PERSONAS_CONFIG[RUNTIME_STATE.currentPersonaId] || PERSONAS_CONFIG.Blank;
-    return `${p.name} — ${p.title}\n${defaultRaw}`;
+    return `${p.name} — ${p.title}\n${defaultRaw}`.trim();
   };
 
-  SEVEN_HOOKS.getPrompt = () => customMap[RUNTIME_STATE.currentPersonaId] || getDefaultForActive();
+  SEVEN_HOOKS.getPrompt = () => customMap[RUNTIME_STATE.currentPersonaId] ?? getDefaultForActive();
 
   toggleBtn?.addEventListener('click', () => {
     if (!box) return;
@@ -5976,12 +6521,13 @@ function closePortalStage() {
   });
 })();
 
-// Plugin B: Gateway Config & Non-Blocking Local Service Auto-Discovery (from seVen_Nexus + index_B_04)
+// Plugin B: Gateway Config & Non-Blocking Local + Cloud Service Auto-Discovery
 (() => {
   const SERVICE_CONFIG = {
     brain: [
       { id: 'llamacpp', url: 'http://127.0.0.1:7777', probe: ['/health', '/v1/models'], chat: '/v1/chat/completions', format: 'openai' },
-      { id: 'ollama', url: 'http://127.0.0.1:11434', probe: ['/api/tags'], chat: '/api/chat', format: 'ollama' }
+      { id: 'ollama', url: 'http://127.0.0.1:11434', probe: ['/api/tags'], chat: '/api/chat', format: 'ollama' },
+      { id: 'lmstudio', url: 'http://127.0.0.1:1234', probe: ['/v1/models'], chat: '/v1/chat/completions', format: 'openai' }
     ],
     stt: [
       { id: 'whisper', url: 'http://127.0.0.1:7778', probe: ['/health', '/'] }
@@ -5993,12 +6539,12 @@ function closePortalStage() {
       { id: 'mlx', url: 'http://127.0.0.1:8000', probe: ['/health', '/v1/models'] },
       { id: 'piper', url: 'http://127.0.0.1:5001', probe: ['/health', '/'] }
     ],
-    probeTimeoutMs: 900
+    probeTimeoutMs: 1100
   };
 
   let cfg = { provider: 'auto', model: 'auto', endpoint: '', weatherLocation: 'Al Haram, Giza, Egypt', maxOutput: '1024', temperature: '0.7' };
   try { cfg = { ...cfg, ...(JSON.parse(localStorage.getItem(STORAGE_KEYS.GATEWAY_CFG) || '{}')) }; } catch (_) {}
-  let detectedServices = { brain: null, stt: null, tts: null, ambient: null };
+  let detectedServices = { brain: null, stt: null, tts: null, ambient: null, kgate: null };
   let discoveryBusy = false;
 
   SEVEN_HOOKS.getGateway = () => cfg;
@@ -6010,6 +6556,7 @@ function closePortalStage() {
   };
 
   const probeEndpoint = async (svc) => {
+    if (!svc) return null;
     for (const route of svc.probe) {
       const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const timer = ctrl ? setTimeout(() => ctrl.abort(), SERVICE_CONFIG.probeTimeoutMs) : null;
@@ -6034,20 +6581,54 @@ function closePortalStage() {
     return null;
   };
 
+  async function probeCloudStatus() {
+    const urls = window.location.protocol === 'file:'
+      ? ['http://127.0.0.1:7782/api/providers/status']
+      : ['/api/providers/status', 'http://127.0.0.1:7782/api/providers/status'];
+    for (const u of urls) {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 1400) : null;
+      try {
+        const r = await fetch(u, { cache: 'no-store', signal: ctrl?.signal });
+        if (timer) clearTimeout(timer);
+        if (r.ok) {
+          const data = await r.json().catch(() => null);
+          if (data && (data.gemini || data.groq || data.openai || data.anthropic || data.deepseek || data.openrouter)) {
+            _cloudGatewayReachable = true;
+            updateConnectionStateHook();
+            return data;
+          }
+        }
+      } catch (_) {
+        if (timer) clearTimeout(timer);
+      }
+    }
+    _cloudGatewayReachable = false;
+    updateConnectionStateHook();
+    return null;
+  }
+
+  SEVEN_HOOKS.probeCloudStatus = probeCloudStatus;
+
+  const findTts = (id) => SERVICE_CONFIG.tts.find(s => s.id === id);
+
   async function runServiceDiscovery() {
     if (discoveryBusy) return detectedServices;
     discoveryBusy = true;
-    ['ambient-status', 'brain-status', 'tongue-status', 'mlx-status', 'piper-status', 'ear-status'].forEach(id => setPillState(id, 'checking'));
+    ['kgate-status', 'ambient-status', 'brain-status', 'tongue-status', 'mlx-status', 'piper-status', 'ear-status'].forEach(id => setPillState(id, 'checking'));
     try {
-      const [brain, stt, ambient, tongue, mlx, piper] = await Promise.all([
+      const [brain, stt, kgate, ambient, tongue, mlx, piper] = await Promise.all([
         detectFirst(SERVICE_CONFIG.brain),
         detectFirst(SERVICE_CONFIG.stt),
-        probeEndpoint(SERVICE_CONFIG.tts[0]),
-        probeEndpoint(SERVICE_CONFIG.tts[1]),
-        probeEndpoint(SERVICE_CONFIG.tts[2]),
-        probeEndpoint(SERVICE_CONFIG.tts[3])
+        probeEndpoint(findTts('kgate')),
+        probeEndpoint(findTts('ambient')),
+        probeEndpoint(findTts('tongue')),
+        probeEndpoint(findTts('mlx')),
+        probeEndpoint(findTts('piper')),
+        probeCloudStatus()
       ]);
-      detectedServices = { brain, stt, ambient, tts: ambient || tongue || mlx || piper };
+      detectedServices = { brain, stt, kgate, ambient, tts: ambient || tongue || mlx || piper };
+      setPillState('kgate-status', kgate ? 'online' : 'offline');
       setPillState('ambient-status', ambient ? 'online' : 'offline');
       setPillState('brain-status', brain ? 'online' : 'offline');
       setPillState('tongue-status', tongue ? 'online' : 'offline');
@@ -6055,11 +6636,11 @@ function closePortalStage() {
       setPillState('piper-status', piper ? 'online' : 'offline');
       setPillState('ear-status', stt ? 'online' : 'offline');
 
-      const summary = `Brain: ${brain ? brain.id : 'offline'} · Ambient7780: ${ambient ? 'LIVE' : 'offline'} · TTS: ${detectedServices.tts ? detectedServices.tts.id : 'browser'} · STT: ${stt ? stt.id : 'browser'}`;
+      const summary = `Brain: ${brain ? brain.id : 'offline'} · Cloud: ${_cloudGatewayReachable ? 'READY' : 'offline'} · Gate7782: ${kgate ? 'LIVE' : 'offline'} · Ambient7780: ${ambient ? 'LIVE' : 'offline'}`;
       const pipeEl = document.getElementById('pipeline-status');
       if (pipeEl) pipeEl.textContent = summary;
       updateConnectionStateHook();
-      SEVEN_HOOKS.logEvent('فحص المنافذ — ' + summary, brain || ambient ? 'P1' : 'P2');
+      SEVEN_HOOKS.logEvent('فحص المنافذ — ' + summary, brain || ambient || kgate ? 'P1' : 'P2');
       return detectedServices;
     } finally {
       discoveryBusy = false;
@@ -6205,7 +6786,7 @@ function renderHardwareAndPortalsTicker(hostHw = null) {
 
   if (hostHw && Array.isArray(hostHw.activePorts)) {
     const portsText = hostHw.activePorts.map(p => `${p.port}:${p.label}`).join(' · ');
-    items.push({ cls: 'tk-emerald', k: '2. PORTS & VOICE (:7780)', v: portsText || `:${hostHw.serverPort || 3000}` });
+    items.push({ cls: 'tk-emerald', k: '2. PORTS & VOICE (:7780)', v: portsText || 'LOCAL READY' });
   } else {
     items.push({
       cls: 'tk-emerald',
@@ -6246,8 +6827,24 @@ function renderHardwareAndPortalsTicker(hostHw = null) {
     });
   }
 
+  // Keep ticker completely steady while user is hovering or reading it
+  if (track.closest('.sovereign-ticker-bar:hover')) return;
+
+  const sig = items.map(i => `${i.k}:${i.v}`).join('|');
+  if (track.dataset.lastSig === sig && track.children.length > 0) return;
+  track.dataset.lastSig = sig;
+
+  const existingSpans = track.querySelectorAll('.ticker-item .tk-v');
+  if (existingSpans.length === items.length * 2) {
+    items.forEach((it, idx) => {
+      existingSpans[idx].textContent = it.v;
+      existingSpans[idx + items.length].textContent = it.v;
+    });
+    return;
+  }
+
   const segmentHtml = items.map(it =>
-    `<span class="ticker-item ${it.cls}"><i class="tk-dot"></i><span class="tk-k">${escapeHtml(it.k)}:</span><span>${escapeHtml(it.v)}</span></span>`
+    `<span class="ticker-item ${it.cls}"><i class="tk-dot"></i><span class="tk-k">${escapeHtml(it.k)}:</span><span class="tk-v">${escapeHtml(it.v)}</span></span>`
   ).join('');
 
   track.innerHTML = segmentHtml + segmentHtml;
@@ -6310,9 +6907,9 @@ async function execSovereignTerminal(explicitCmd = '') {
     } else {
       reply = JSON.stringify({
         mode: 'FILE:// OFFLINE TERMINAL',
-        commands: ['status', 'sha', 'geo', 'index', 'personas'],
+        commands: ['status', 'sha', 'geo', 'index', 'personas', 'kg:reports'],
         services: Object.keys(window.SEVEN_SERVICES || {}),
-        hint: 'لأوامر النظام الكاملة عبر Shell شغّل عبر http://127.0.0.1:3000'
+        hint: 'لأوامر النظام على جهازك شغّل جسر البايثون: python3 seVen_Root_knowledge_Gates/server.py (:7782)'
       }, null, 2);
     }
     if (reply) {
@@ -6446,6 +7043,11 @@ async function testModelAmbientStatus7780(customPrompt = '', explicitLang = 'mix
                 on http://127.0.0.1:7782, resolves portal paths automatically,
                 and handles kg:* commands cleanly even on file://.
    ============================================================================ */
+function setSvcPill(id, isOnline) {
+  const el = document.getElementById(id);
+  if (el) el.setAttribute('data-state', isOnline ? 'online' : 'offline');
+}
+
 async function initOutbox1AutoDiscovery() {
   if (window.location.protocol !== 'file:') {
     try {
@@ -6503,9 +7105,9 @@ async function queryKnowledgeGate7782(kind = 'reports', queryText = '') {
     return data;
   } catch (err) {
     setSvcPill('kgate-status', false);
-    const hint = 'python3 outbox1product/server.py  # Port 7782 (Knowledge, Skills, Info & Reports)';
+    const hint = 'python3 seVen_Root_knowledge_Gates/server.py  # Port 7782 (Knowledge, Skills, Info & Reports)';
     if (out) out.textContent = '[KGATE :7782 Offline] Start service with:\n' + hint;
-    showToast('ℹ️ شغّل البوابة عبر: python3 outbox1product/server.py');
+    showToast('ℹ️ شغّل البوابة عبر: python3 seVen_Root_knowledge_Gates/server.py');
     return { ok: false, error: err?.message || 'offline' };
   }
 }
@@ -6513,6 +7115,7 @@ async function queryKnowledgeGate7782(kind = 'reports', queryText = '') {
 // Unified Stacked Services Registry (Accessible to any module or agent via window.SEVEN_SERVICES)
 const SEVEN_SERVICES = {
   db: { id: 'SVC_01', name: 'seVenDB Vault', init: initIndexedDB, save: saveCapsuleBodyToDisk, load: getCapsuleBodyFromDisk },
+  memoryVault: { id: 'SVC_01B', name: 'Shared Cross-Browser Memory Vault', pull: hydrateSharedMemoryFromAllStores, push: pushSharedMemoryToHost, scrollLast: scrollMessagesToLastLetter },
   permissions: { id: 'SVC_02', name: 'Geo & Sovereign Permissions', init: initSovereignPermissions, request: requestSovereignPermissionsNow },
   telemetry: { id: 'SVC_03', name: 'SHA-256 Hook & Fullscreen/Depth UI', refreshSha: updateTelemetrySha256Hook, bindUi: bindBookSheenHandlers, fullscreen: toggleSovereignFullscreen },
   knowledge: { id: 'SVC_04', name: 'Inverted Keyword Index Router', route: routeInternalKnowledge, rebuildIndex: buildKnowledgeInvertedIndex },
@@ -6521,7 +7124,7 @@ const SEVEN_SERVICES = {
   analyzer5D: { id: 'SVC_07', name: 'Analyzer 5-in-1 JSON Factory', analyze: executeDeepAnalysis, assemble5D: assembleAllDimensionsJSON, downloadJson: downloadAnalyzerJSON },
   portalsAndTicker: { id: 'SVC_08', name: 'Portals Stage & Live Direct Ticker', initPortals: initPortalsHub, refreshTicker: refreshHardwareAndPortalsTicker },
   terminalAgent7: { id: 'SVC_09', name: 'Terminal, Agent7 (:7781) & Ambient Voice (:7780)', exec: execSovereignTerminal, launchAgent7: launchAgent7Bridge, ambientSpeak: ambientSpeak7780, dispatchModel7780: testModelAmbientStatus7780 },
-  knowledgeGate: { id: 'SVC_10', name: 'Outbox1 Knowledge Gate (:7782) & Auto-Discovery', discover: initOutbox1AutoDiscovery, query: queryKnowledgeGate7782 }
+  knowledgeGate: { id: 'SVC_10', name: 'Sovereign Knowledge Gate (:7782) & Auto-Discovery', discover: initOutbox1AutoDiscovery, query: queryKnowledgeGate7782 }
 };
 if (typeof window !== 'undefined') window.SEVEN_SERVICES = SEVEN_SERVICES;
 
@@ -6578,14 +7181,22 @@ async function initSovereignApp() {
     }
   } catch (e) {}
 
-  await loadKnowledgeIndex();
+  await initIndexedDB();
+  await loadKnowledgeIndex(true);
   buildKnowledgeInvertedIndex();
   await initSovereignPermissions();
-  loadSessions();
+  await loadSessions(true);
+  await hydrateSharedMemoryFromAllStores();
+  _initialHydrationComplete = true;
+  buildKnowledgeInvertedIndex();
   updateAnalyzerTelemetry();
+  scrollMessagesToLastLetter();
   await initOutbox1AutoDiscovery();
   await initPortalsHub(false);
   updateConnectionStateHook();
+  if (typeof SEVEN_HOOKS.discoverServices === 'function') {
+    SEVEN_HOOKS.discoverServices().catch(() => {});
+  }
   await updateTelemetrySha256Hook();
   renderHardwareAndPortalsTicker(_lastHardwarePayload);
   refreshHardwareAndPortalsTicker();
@@ -6603,7 +7214,26 @@ async function initSovereignApp() {
       toggleSovereignFullscreen();
     }
   });
-  window.addEventListener('online', () => { updateConnectionStateHook(); refreshHardwareAndPortalsTicker(); });
+  window.addEventListener('storage', (e) => {
+    if (e && [STORAGE_KEYS.CHAT_SESSIONS, STORAGE_KEYS.ACTIVE_SESSION, STORAGE_KEYS.CAPSULES_INDEX].includes(e.key)) {
+      loadSessions();
+    }
+  });
+  window.addEventListener('focus', () => {
+    hydrateSharedMemoryFromAllStores();
+  });
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        hydrateSharedMemoryFromAllStores();
+      } else {
+        pushSharedMemoryToHost(true);
+      }
+    });
+  }
+  window.addEventListener('pagehide', () => { pushSharedMemoryToHost(true); });
+  window.addEventListener('beforeunload', () => { pushSharedMemoryToHost(true); });
+  window.addEventListener('online', () => { updateConnectionStateHook(); refreshHardwareAndPortalsTicker(); hydrateSharedMemoryFromAllStores(); });
   window.addEventListener('offline', () => { updateConnectionStateHook(); renderHardwareAndPortalsTicker(_lastHardwarePayload); });
 }
 
